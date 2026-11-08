@@ -17,8 +17,14 @@ tries four rates) gets one row per read, numbered in order.
 B is flagged as a regression when:
 - a test passed in every A run but not in every B run. The reverse is
   marked "fixed" and isn't flagged;
-- loss rose by more than 0.1 percentage points;
-- a latency figure rose by more than 25% and by more than 10 us.
+- loss changed, either way, by more than 0.1 percentage points. The MBR
+  non-conforming tests expect about 50% loss, so a drop there is a change too;
+- a latency figure other than max rose by more than 25% and by more than
+  10 us. max is one packet, so it is shown but not flagged.
+
+The thresholds come from three linerate runs of main on c220g5: loss varied
+by at most 0.01 points, average, p50, p99 and p99.9 by at most 1 us, and max
+from 1324 to 1953 us.
 
 Exits 1 if anything is flagged, so a script can stop on it.
 """
@@ -107,7 +113,12 @@ def collect(runs):
 
 def regressed(label, a, b):
     if "loss" in label:
-        return b - a > 100 * LOSS_SLACK
+        # Either way: the MBR non-conforming tests expect about 50% loss, so
+        # less loss there means the policer stopped dropping.
+        return abs(b - a) > 100 * LOSS_SLACK
+    if label.endswith(" max us"):
+        # One packet's latency; varied 1324-1953 us across three runs of main.
+        return False
     return b > a * LATENCY_RATIO and b - a > LATENCY_SLACK_US
 
 

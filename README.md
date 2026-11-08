@@ -23,7 +23,9 @@ Status: phases 1 and 2 are done.
 
 Phase 3, tests for the #1292 refactor, is under way: runs now record
 linerate statistics, and `scripts/compare.py` compares a branch against
-`main` ([docs/phase3.md](docs/phase3.md)). The baseline on `main` is next.
+`main` ([docs/phase3.md](docs/phase3.md)). The baseline on `main` is done:
+unary 5/5 and linerate 6/6 in each of three runs, with the comparison
+thresholds set from how much those runs varied.
 See [docs/plan.md](docs/plan.md).
 
 ## Layout

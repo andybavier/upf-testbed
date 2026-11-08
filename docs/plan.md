@@ -131,10 +131,14 @@ were posted on the PR, which was merged as `84bba45a3`. See
 
 - [x] Record linerate statistics and compare runs (`ptf-metrics.py`,
   `compare.py`).
-- [ ] Rerun unary and linerate on upstream `main` as a baseline before the
+- [x] Rerun unary and linerate on upstream `main` as a baseline before the
   refactor, several times, comparing `main` with itself to measure run-to-run
-  noise. Waiting on c220g5 nodes.
+  noise. Done 2026-11-08 on `85200539b`: unary 5/5, linerate 6/6 three times
+  ([phase3.md](phase3.md#baseline-on-main)).
 - Run `test/integration` on the `upf` node.
+- Give the `bess` container the capabilities its kernel slow path needs (see
+  [phase3.md](phase3.md#known-issues)) before tests that need ARP or ICMP
+  through the UPF.
 - Routing and neighbor scenarios for the Go replacement of
   `route_control.py`: next hops that resolve late, route changes and neighbor
   changes while traffic runs.
