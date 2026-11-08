@@ -47,6 +47,7 @@ See [docs/plan.md](docs/plan.md).
 | `scripts/ptf-metrics.py` | Appended to the branch's PTF library to record the TRex statistics tests read |
 | `scripts/compare.py` | Compares PTF results between two sets of runs, such as `main` and a branch |
 | `scripts/manifest.py` | Reads peer MACs and control addresses from the CloudLab manifest |
+| `patches/` | Patches to the UPF tree for experiments, applied with `ptf.sh --patch` |
 
 [omec-project/upf#1331]: https://github.com/omec-project/upf/pull/1331
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292

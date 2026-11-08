@@ -18,6 +18,7 @@ UPF_REF=main
 FETCH=1
 AVX2_RX=()
 LABEL=
+PATCHES=()
 
 usage() {
 	cat <<-EOF
@@ -27,6 +28,7 @@ usage() {
 		  --label NAME     results directory name (default: REF, / -> _)
 		  --no-fetch       test the checkout as it is
 		  --avx2-rx        remove the trex-core#1182 SIMD cap, even the branch's
+		  --patch FILE     apply FILE to the checkout before running (repeatable)
 		TEST is a test file or file.TestCase within the suite, e.g. baseline.
 	EOF
 	exit 1
@@ -39,6 +41,7 @@ while (($#)); do
 	--label) LABEL="$2" && shift ;;
 	--no-fetch) FETCH=0 ;;
 	--avx2-rx) AVX2_RX=(--avx2-rx) ;;
+	--patch) PATCHES+=("$(realpath "$2")") && shift ;;
 	-*) usage ;;
 	*) break ;;
 	esac
@@ -65,6 +68,10 @@ if ((FETCH)); then
 	git -C "$SRC" checkout -q --detach FETCH_HEAD
 fi
 git -C "$SRC" reset -q --hard
+for patch in "${PATCHES[@]}"; do
+	git -C "$SRC" apply "$patch" || die "$patch doesn't apply"
+	log "Applied $patch"
+done
 
 # Build the PTF image and BESS Python protobufs if this commit doesn't have them.
 commit="$(git -C "$SRC" rev-parse HEAD)"

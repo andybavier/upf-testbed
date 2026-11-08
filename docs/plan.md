@@ -135,6 +135,11 @@ were posted on the PR, which was merged as `84bba45a3`. See
   refactor, several times, comparing `main` with itself to measure run-to-run
   noise. Done 2026-11-08 on `85200539b`: unary 5/5, linerate 6/6 three times
   ([phase3.md](phase3.md#baseline-on-main)).
+- [x] Check #1392 on newer firmware and look into `FlowMeasure` as its cause.
+  It still happens, from the third run on one UPF. The PTF tests' session
+  stats reads turned out not to work, and `qos_metrics`' latency checks
+  can't fail; see [phase3.md](phase3.md#upstream-fixes) for the upstream
+  fixes.
 - Run `test/integration` on the `upf` node.
 - Give the `bess` container the capabilities its kernel slow path needs (see
   [phase3.md](phase3.md#known-issues)) before tests that need ARP or ICMP

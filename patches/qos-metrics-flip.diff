@@ -1,0 +1,89 @@
+diff --git a/ptf/tests/linerate/qos_metrics.py b/ptf/tests/linerate/qos_metrics.py
+index 6ef5e8d1b..b565c05e4 100644
+--- a/ptf/tests/linerate/qos_metrics.py
++++ b/ptf/tests/linerate/qos_metrics.py
+@@ -108,16 +108,44 @@ class PerFlowQosMetricsTest(TrexTest, GrpcTest):
+         )
+         self.trex_client.add_streams(stream, ports=[UPF_CORE_PORT])
+ 
++        # Testbed experiment: read the stats the way pfcpiface's SessionStats
++        # does, flipping the FlowMeasure buffers instead of assuming buffer A
++        # is the inactive one. The first flip makes the traffic below go into
++        # the buffer @autocleanup just cleared; the second, while traffic still
++        # flows so the follower modules see it, frees that buffer for reading.
++        def flip():
++            arg = Any()
++            arg.Pack(module_msg.FlowMeasureCommandFlipArg())
++            resp = self.sendModuleCommand(
++                bess_msg.CommandRequest(name="preQosFlowMeasure", cmd="flip", arg=arg)
++            )
++            out = module_msg.FlowMeasureFlipResponse()
++            resp.data.Unpack(out)
++            return out.old_flag
++
++        flip()
+         print("Running traffic...")
+         s_time = time.time()
+         self.trex_client.start(ports=[UPF_CORE_PORT], mult="1", duration=DURATION)
+ 
+-        # FIXME: pull QoS metrics at end instead of while traffic running
+-        time.sleep(DURATION)
+-        if self.trex_client.is_traffic_active():
+-            stats = self.getSessionStats(q=[90, 99, 99.9], quiet=True)
+-
+-            postDlQos = stats["postDlQos"]
++        time.sleep(DURATION - 1)
++        self.assertTrue(
++            self.trex_client.is_traffic_active(), "traffic ended before the stats read"
++        )
++        old_flag = flip()
++        stats = {
++            key: self._readFlowMeasurement(
++                module=module, clear=True, quantiles=[90, 99, 99.9], flag=old_flag
++            )
++            for key, module in [
++                ("preQos", "preQosFlowMeasure"),
++                ("postDlQos", "postDLQosFlowMeasure"),
++                ("postUlQos", "postULQosFlowMeasure"),
++            ]
++        }
++        postDlQos = stats["postDlQos"]
++        _testbed_qos_summary(stats)
++        self.assertTrue(postDlQos, "BESS returned no postDlQos stats")
+ 
+         self.trex_client.wait_on_traffic(ports=[UPF_ACCESS_PORT])
+         print(f"Duration was {time.time() - s_time}")
+@@ -158,3 +186,33 @@ class PerFlowQosMetricsTest(TrexTest, GrpcTest):
+                 100,
+                 f"99th %ile jitter was higher than 100 us! Was {int(jitter[1]) / 1000} us",
+             )
++
++
++def _testbed_qos_summary(stats):
++    """Print the spread across flows of each module's stats (testbed experiment)."""
++    import json
++    import statistics as st
++
++    summary = {}
++    for key, flows in stats.items():
++        if not isinstance(flows, list) or not flows:
++            summary[key] = {"flows": 0}
++            continue
++        row = {"flows": len(flows)}
++        row["packets"] = sum(int(f.get("totalPackets", 0)) for f in flows)
++        for hist in ("latency", "jitter"):
++            h = [f.get(hist, {}) for f in flows]
++            row[hist + "_above_range"] = sum(int(x.get("aboveRange", 0)) for x in h)
++            row[hist + "_count"] = sum(int(x.get("count", 0)) for x in h)
++            for i, name in enumerate(("p90", "p99", "p99.9")):
++                us = [int(x["percentileValuesNs"][i]) / 1000 for x in h if "percentileValuesNs" in x]
++                if us:
++                    row[f"{hist}_{name}_us"] = {
++                        "min": min(us), "median": st.median(us), "max": max(us),
++                        "flows_at_100us": sum(v >= 100 for v in us),
++                        "flows_over_20us": sum(v > 20 for v in us),
++                    }
++            maxes = [int(x.get("maxNs", 0)) / 1000 for x in h]
++            row[hist + "_max_us"] = max(maxes) if maxes else None
++        summary[key] = row
++    print("TESTBED-QOS " + json.dumps(summary))

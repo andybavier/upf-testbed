@@ -16,7 +16,8 @@ tries four rates) gets one row per read, numbered in order.
 
 B is flagged as a regression when:
 - a test passed in every A run but not in every B run. The reverse is
-  marked "fixed" and isn't flagged;
+  marked "fixed" and isn't flagged, and a test only one side ran is marked
+  "not run";
 - loss changed, either way, by more than 0.1 percentage points. The MBR
   non-conforming tests expect about 50% loss, so a drop there is a change too;
 - a latency figure other than max rose by more than 25% and by more than
@@ -158,7 +159,10 @@ def main():
         a, b = pass_a.get(test, []), pass_b.get(test, [])
         a_ok, b_ok = bool(a) and all(a), bool(b) and all(b)
         note = ""
-        if a_ok and not b_ok:
+        if not a or not b:
+            # Only one side ran it, e.g. unary runs filed with linerate ones.
+            note = "not run in " + ("B" if a else "A")
+        elif a_ok and not b_ok:
             note = "REGRESSION"
             flagged += 1
         elif b_ok and not a_ok:
