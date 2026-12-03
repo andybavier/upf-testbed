@@ -201,6 +201,9 @@ repeated runs install the same sessions, so they don't obviously grow from
 run to run either. The theory looks weaker, but a clean test needs the
 upstream fixes below.
 
+Settled on 2026-12-03 with those fixes in place: `main` degrades and the fix
+doesn't ([below](#2026-12-03-1442-on-hardware)).
+
 ## `qos_metrics` with a real stats read
 
 [`patches/qos-metrics-flip.diff`](../patches/qos-metrics-flip.diff) makes
@@ -231,26 +234,102 @@ end-to-end figures. Even with real data, the checks can't fail:
 So a UPF as slow as #1392's third runs would fail `baseline`, which TRex
 measures, and still pass `qos_metrics`.
 
+The summary's `above_range` columns were always zero for another reason:
+`FlowMeasure`'s read never filled them in (see 2026-12-03 below).
+
+## 2026-12-03: #1442 on hardware
+
+On a new experiment (trex `c220g5-120127`, upf `c220g5-120126`; X710 firmware
+8.50, where 2026-11-08's nodes had 9.20), with two fixes in branches:
+
+- [omec-project/upf#1442] (`b4a0c957f`): the agent no longer reads the stats
+  at startup, and PTF `getSessionStats()` flips, then reads and clears the
+  retired table (fixes 2 and 4 below).
+- `qos-metrics-checks` on andybavier/upf, stacked on #1442: `qos_metrics`
+  reads after the traffic and checks the share of packets at or above 100 µs,
+  the mean, and the 99th percentile across flows of each flow's p90 latency
+  and jitter ([omec-project/upf#1443]).
+
+The raw results are in [`results/2026-12-03`](../results/2026-12-03), one
+directory per label. All 15 linerate runs passed 6/6, and unary passed 5/5.
+
+### #1442 needs no restart, and scrapes don't break it
+
+`pr4-noreset`: the UPF was started once, then unary and three linerate runs
+followed with no restart, and a `/metrics` scrape before the third run. The
+scrape read the stats (80,691 `upf_session_*` lines), so it flipped the
+tables; before #1442 the next run would have errored on its first read. No
+test logged `refusing to read active buffer`, and every run passed.
+
+### #1392 is the uncleared table
+
+Four sets of three linerate runs, each on one UPF started fresh, in this
+order. `baseline`'s TRex statistics:
+
+| Order | Branch (label) | p99.9, runs 1 / 2 / 3 | Packets ≥ 1 ms | Max |
+|---|---|---|---|---|
+| 1 | #1442 (`pr4-noreset`, after unary) | 60 / 60 / 60 µs | 2 / 0 / 13 | 1,006 / 979 / 1,122 µs |
+| 2 | `qos-metrics-checks` (`qos-checks`) | 60 / 60 / 60 µs | 0 / 164 / 76 | 765 / 1,444 / 1,300 µs |
+| 3 | `qos-metrics-checks` + BESS fix (`qos-checks-bess`) | 60 / 60 / 60 µs | 48 / 45 / 0 | 1,207 / 1,268 / 648 µs |
+| 4 | **`main` `d7652e834` (`main-today`)** | 60 / **400** / **600** µs | 54 / **489** / **683** | 1,241 / 1,129 / 1,521 µs |
+| 5 | #1442 again (`pr4-aba`) | 60 / 60 / 60 µs | 0 / 47 / 0 | 294 / 1,245 / 946 µs |
+
+`main` degrades from its second run, as on 2026-11-08 and in phase 2. With
+#1442 it doesn't, in twelve runs, before and after `main`, so it isn't the
+time of day or the nodes' state. What #1442 changes on this path is that
+`@autocleanup`'s read now flips and clears the table the traffic is counted
+in; on `main` that table is never read or cleared for as long as the UPF runs.
+How an uncleared table slows the datapath isn't measured here. One candidate:
+the table is reset with `rte_hash_reset` only when it's read, so on `main`
+it keeps every flow key every test has used.
+
+This is the PTF path, where the tests are the only reader. A deployed UPF
+whose metrics are scraped flips and clears the tables on every scrape; one
+with flow measurement on and nothing scraping it would build up the same
+table.
+
+The ≥ 1 ms counts and max vary on every branch (0 to 164 packets with
+#1442): occasional stalls, not the run-over-run growth #1392 describes.
+
+### `FlowMeasure`'s read left out the histogram counts
+
+The first `qos-checks` runs reported 10,000 flows and 0 packets. A
+`FlowMeasure` read (`CommandReadStats` in `flow_measure.cc`) filled in only
+the requested percentiles, `total_packets` and `total_bytes`. The response
+defines each histogram's `count`, `above_range`, `min_ns`, `avg_ns`, `max_ns`
+and `total_ns`, and `Summarize` computes them, but they were never set; BESS's
+`Measure` module sets them all. So the share of packets beyond 100 µs and the
+mean couldn't be read, and 2026-11-08's `above_range` columns were zeros.
+Commit `0248454df` on `qos-metrics-checks` fills them in. With it
+(`qos-checks-bess`), out of 1,000,001 packets per run:
+
+| Run | Pre-QoS latency ≥ 100 µs | Post-QoS DL latency ≥ 100 µs | Post-QoS DL jitter ≥ 100 µs | Post-QoS DL mean | 99th-percentile flow's p90 |
+|---|---|---|---|---|---|
+| 1 | 0 | 65 | 129 | 5.0 µs | 7 µs |
+| 2 | 200 | 237 | 397 | 5.2 µs | 7 µs |
+| 3 | 0 | 1 | 0 | 4.9 µs | 7 µs |
+
+The slow packets come in bursts and show up before QoS as well as after, so
+they look like occasional stalls rather than one slow stage. At most 0.024%
+of packets were at or above 100 µs, against the branch's provisional limit of
+0.1%. `qos_metrics` on `main` wasn't run with these checks, so how far a
+degraded UPF moves them is still open.
+
 ## Upstream fixes
 
-In dependency order:
+In dependency order, with their state on 2026-12-03:
 
-1. **BESS `FlowMeasure`:** followers should take the active table from the
-   leader, not from the last packet, so the old table can be read after a
-   flip with no traffic. This affects the agent on any idle UPF too.
-2. **PTF `getSessionStats()`:** flip, then read and clear the old table on
-   all three modules, as the agent does. That makes `@autocleanup`'s clear
-   real and stops scrapes from breaking the suite. It needs fix 1, since the
-   clear runs before any traffic.
-3. **`qos_metrics`:** read after the traffic (its `FIXME`; also needs fix 1),
-   fail when there are no stats, keep the limits inside the histogram's range
-   or fail on `above_range`, and check percentiles across flows rather than
-   per flow.
-4. **PFCP agent, low priority:** list the descriptions in `Describe` instead
-   of collecting, so startup doesn't flip.
-
-With 1 and 2, rerun the scrape experiment to settle whether `FlowMeasure` is
-behind #1392.
+1. **BESS `FlowMeasure` followers** read the retired table after a flip with
+   no traffic: done, omec-project/upf#1402.
+2. **PTF `getSessionStats()`** flips, then reads and clears the retired table:
+   [omec-project/upf#1442].
+3. **`qos_metrics`** reads after the traffic and checks things that can fail:
+   [omec-project/upf#1443], with a branch ready (`qos-metrics-checks`). Its
+   limits are still to be agreed.
+4. **PFCP agent** describes its collector without reading the stats, so
+   startup doesn't flip: [omec-project/upf#1442].
+5. **BESS `FlowMeasure` read** returns the whole histogram: commit
+   `0248454df` on `qos-metrics-checks`, to go with 3.
 
 ## Known issues
 
@@ -269,13 +348,16 @@ behind #1392.
 
 ## Next
 
-- File the [upstream fixes](#upstream-fixes) as an issue, then rerun the
-  scrape experiment once 1 and 2 are in.
-- Narrow down #1392: run `baseline` alone several times on one UPF, to see
-  whether it degrades without the other tests.
+- Run the `qos-metrics-checks` branch's `qos_metrics` on a degrading UPF
+  (after `main`'s runs, or `main` with only the BESS fix), to see how far a
+  slow UPF moves its numbers, then propose limits on #1443.
+- Measure how an uncleared `FlowMeasure` table slows the datapath, if the
+  mechanism matters beyond #1442.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
   `test/integration` on the upf node, routing and neighbor scenarios, and
   restart and reconciliation tests.
 
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
+[omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
+[omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443

@@ -26,6 +26,9 @@ linerate statistics, and `scripts/compare.py` compares a branch against
 `main` ([docs/phase3.md](docs/phase3.md)). The baseline on `main` is done:
 unary 5/5 and linerate 6/6 in each of three runs, with the comparison
 thresholds set from how much those runs varied.
+On 2026-12-03, [omec-project/upf#1442] ran without restarts and, in an A-B-A
+comparison against `main`, stopped #1392's run-over-run slowdown
+([details](docs/phase3.md#2026-12-03-1442-on-hardware)).
 See [docs/plan.md](docs/plan.md).
 
 ## Layout
@@ -47,8 +50,10 @@ See [docs/plan.md](docs/plan.md).
 | `scripts/ptf-metrics.py` | Appended to the branch's PTF library to record the TRex statistics tests read |
 | `scripts/compare.py` | Compares PTF results between two sets of runs, such as `main` and a branch |
 | `scripts/manifest.py` | Reads peer MACs and control addresses from the CloudLab manifest |
+| `results/` | Raw results of recorded runs, by date and label |
 | `patches/` | Patches to the UPF tree for experiments, applied with `ptf.sh --patch` |
 
 [omec-project/upf#1331]: https://github.com/omec-project/upf/pull/1331
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
+[omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442

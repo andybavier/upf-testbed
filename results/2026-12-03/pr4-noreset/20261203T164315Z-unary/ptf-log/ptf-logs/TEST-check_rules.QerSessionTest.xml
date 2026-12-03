@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="check_rules.QerSessionTest" tests="1" file="check_rules.py" time="0.160" timestamp="2026-12-03T17:02:15" failures="0" errors="0" skipped="0">
+	<testcase classname="check_rules.QerSessionTest" name="runTest" time="0.160" timestamp="2026-12-03T17:02:15" file="upf-tests/tests/unary/check_rules.py" line="91">
+		<system-out><![CDATA[add qer response:
+
+
+
+del qer response:
+
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+]]></system-out>
+	</testcase>
+</testsuite>

@@ -1,0 +1,32 @@
+Starting Scapy server...... Scapy server is started
+The ports are bound/configured.
+Starting  TRex v3.08 please wait  ... 
+ set driver name net_i40e 
+ driver capability  : TCP_UDP_OFFLOAD  TSO  SLRO 
+ set dpdk queues mode to MULTI_QUE 
+ Number of ports found: 2
+Port (1) firmware version 0x8050 is not eligible for DDP upgrade 
+Port (0) firmware version 0x8050 is not eligible for DDP upgrade 
+zmq publisher at: tcp://*:4500
+ A workaround is applied for issue #508 
+ A workaround is applied for issue #508 
+ wait 1 sec .
+port : 0 
+------------
+link         :  link : Link Up - speed 10000 Mbps - full-duplex
+promiscuous  : 0 
+port : 1 
+------------
+link         :  link : Link Up - speed 10000 Mbps - full-duplex
+promiscuous  : 0 
+ number of ports         : 2 
+ max cores for 2 ports   : 2 
+ tx queues per port      : 4 
+ -------------------------------
+RX core uses TX queue number 65535 on all ports
+ core, c-port, c-queue, s-port, s-queue, lat-queue
+ ------------------------------------------
+ 1        0      0       1       0      0  
+ 2        0      1       1       1    255  
+ -------------------------------
+Scapy server is NOT running

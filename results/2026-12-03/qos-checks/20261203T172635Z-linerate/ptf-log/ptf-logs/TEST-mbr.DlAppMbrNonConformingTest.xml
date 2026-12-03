@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="mbr.DlAppMbrNonConformingTest" tests="1" file="mbr.py" time="16.677" timestamp="2026-12-03T17:29:43" failures="0" errors="0" skipped="0">
+	<testcase classname="mbr.DlAppMbrNonConformingTest" name="runTest" time="16.677" timestamp="2026-12-03T17:29:43" file="upf-tests/tests/linerate/mbr.py" line="197">
+		<system-out><![CDATA[
+Testing app MBR 10.0 Mbps...
+ TX rate with Ethernet overhead: 20.2 Mbps (101.0%)
+ 1.02s: TX 17.9 Mbps (1.6 Kpps) --> RX 9.3 Mbps (~49.4% pkt loss) *
+ 2.01s: TX 20.2 Mbps (1.8 Kpps) --> RX 10.4 Mbps (~49.9% pkt loss)
+ 3.01s: TX 20.2 Mbps (1.8 Kpps) --> RX 10.4 Mbps (~49.8% pkt loss)
+Testing app MBR 50.0 Mbps...
+ TX rate with Ethernet overhead: 101.0 Mbps (101.0%)
+ 1.02s: TX 89.5 Mbps (8.1 Kpps) --> RX 46.5 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 101.0 Mbps (8.8 Kpps) --> RX 51.9 Mbps (~49.9% pkt loss)
+ 3.01s: TX 101.0 Mbps (9.0 Kpps) --> RX 52.0 Mbps (~49.8% pkt loss)
+Testing app MBR 100.0 Mbps...
+ TX rate with Ethernet overhead: 202.0 Mbps (101.0%)
+ 1.02s: TX 178.9 Mbps (16.2 Kpps) --> RX 93.0 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 202.0 Mbps (17.6 Kpps) --> RX 103.9 Mbps (~49.9% pkt loss)
+ 3.01s: TX 202.1 Mbps (18.0 Kpps) --> RX 103.9 Mbps (~49.9% pkt loss)
+Testing app MBR 200.0 Mbps...
+ TX rate with Ethernet overhead: 404.0 Mbps (101.0%)
+ 1.02s: TX 358.3 Mbps (32.5 Kpps) --> RX 186.2 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 403.9 Mbps (35.3 Kpps) --> RX 207.7 Mbps (~49.9% pkt loss)
+ 3.01s: TX 404.0 Mbps (36.0 Kpps) --> RX 207.7 Mbps (~49.9% pkt loss)
+Tearing down STLClient...
+Closing gRPC channel...
+]]></system-out>
+	</testcase>
+</testsuite>
