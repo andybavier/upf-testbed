@@ -1,0 +1,127 @@
+diff --git a/ptf/config/trex-cfg-for-ptf.yaml b/ptf/config/trex-cfg-for-ptf.yaml
+index 25d4550..e09e104 100644
+--- a/ptf/config/trex-cfg-for-ptf.yaml
++++ b/ptf/config/trex-cfg-for-ptf.yaml
+@@ -1,21 +1,25 @@
+-# SPDX-FileCopyrightText: Copyright 2020-present Open Networking Foundation.
+-# SPDX-License-Identifier: Apache-2.0
+ - version: 2
+   port_limit: 2
+-  interfaces: ['86:00.0', '86:00.1']
++  interfaces:
++  - 0000:5e:00.1
++  - 0000:5e:00.0
+   port_bandwidth_gb: 10
+-  # TRex v3.05+ (DPDK 24.03) selects an i40e AVX2 receive function that it
+-  # builds as a stub, so X710/XXV710 ports stop receiving once their RX ring
+-  # fills. Limiting DPDK to 128-bit SIMD selects the working SSE path; drop
+-  # this once TRex fixes it. See
+-  # https://github.com/cisco-system-traffic-generator/trex-core/issues/1182
+-  ext_dpdk_opt: ["--force-max-simd-bitwidth=128"]
+   c: 2
+   port_info:
+-    - src_mac: 40:a6:b7:20:c8:24
+-      dest_mac: 40:a6:b7:20:4f:b8
+-    - src_mac: 40:a6:b7:20:c8:25
+-      dest_mac: 40:a6:b7:20:4f:b9
++  - src_mac: 3c:fd:fe:ac:f9:21
++    dest_mac: 3c:fd:fe:b4:fe:bd
++  - src_mac: 3c:fd:fe:ac:f9:20
++    dest_mac: 3c:fd:fe:b4:fe:bc
++  platform:
++    master_thread_id: 1
++    rx_thread_id: 2
++    dual_if:
++    - socket: 0
++      threads:
++      - 3
++      - 4
++  ext_dpdk_opt:
++  - --force-max-simd-bitwidth=128
+   memory:
+     mbuf_64: 4096
+     mbuf_128: 512
+@@ -30,9 +34,3 @@
+     traffic_mbuf_1024: 256
+     traffic_mbuf_2048: 128
+     dp_flows: 4096
+-  platform:
+-    master_thread_id: 10
+-    rx_thread_id: 11 # replaces latency_thread_id
+-    dual_if:
+-      - socket: 0
+-        threads: [12, 13]
+diff --git a/ptf/lib/trex_utils.py b/ptf/lib/trex_utils.py
+index 44c8140..834134b 100644
+--- a/ptf/lib/trex_utils.py
++++ b/ptf/lib/trex_utils.py
+@@ -453,3 +453,52 @@ def get_readable_flow_rate_shares(stats: FlowRateShares) -> str:
+     return f"""Flow rate shares:
+     TX total: {to_readable(stats.tx_bps_total)}\n{tx_str}
+     RX total: {to_readable(stats.rx_bps_total)}\n{rx_str}"""
++# SPDX-License-Identifier: Apache-2.0
++# Copyright 2026 The Linux Foundation
++#
++# Appended to the UPF's ptf/lib/trex_utils.py by ptf.sh, so that each run
++# records the TRex statistics the linerate tests check. The tests import these
++# helpers with `from trex_utils import *` after this module has finished
++# loading, so they get the wrapped versions. Each call appends one JSON line
++# to /tmp/testbed-metrics.jsonl in the PTF container, which is ptf/log on the
++# host. Recording never changes what a test sees, and a recording error is
++# printed, not raised.
++
++
++def _testbed_test_id():
++    import inspect
++    import unittest
++
++    for frame in inspect.stack():
++        test = frame.frame.f_locals.get("self")
++        if isinstance(test, unittest.TestCase):
++            # Matches the classname in PTF's xunit files, e.g. mbr.DlAppMbrConformingTest.
++            return f"{type(test).__module__}.{type(test).__name__}"
++    return None
++
++
++def _testbed_record(kind, value):
++    import json
++
++    row = {"test": _testbed_test_id(), "kind": kind}
++    row.update(value._asdict())
++    with open("/tmp/testbed-metrics.jsonl", "a") as out:
++        out.write(json.dumps(row, default=float) + "\n")
++
++
++def _testbed_wrap(kind, func):
++    def wrapper(*args, **kwargs):
++        value = func(*args, **kwargs)
++        try:
++            _testbed_record(kind, value)
++        except Exception as err:  # noqa: BLE001
++            print(f"upf-testbed: could not record {kind} stats: {err}")
++        return value
++
++    wrapper.__name__ = func.__name__
++    wrapper.__doc__ = func.__doc__
++    return wrapper
++
++
++get_flow_stats = _testbed_wrap("flow", get_flow_stats)  # noqa: F821
++get_latency_stats = _testbed_wrap("latency", get_latency_stats)  # noqa: F821
+diff --git a/ptf/tests/linerate/common.py b/ptf/tests/linerate/common.py
+index 86967c8..50d5dff 100644
+--- a/ptf/tests/linerate/common.py
++++ b/ptf/tests/linerate/common.py
+@@ -4,9 +4,9 @@
+ from ipaddress import IPv4Address
+ 
+ # MAC addresses
+-TREX_SRC_MAC = "40:a6:b7:20:c8:25"  # Source MAC address for DL traffic
+-UPF_CORE_MAC = "40:a6:b7:20:4f:b9"  # MAC address of N6 for the UPF/BESS
+-UPF_ACCESS_MAC = "40:a6:b7:20:4f:b8"  # MAC address of N3 for the UPF/BESS
++TREX_SRC_MAC = "3c:fd:fe:ac:f9:20"  # Source MAC address for DL traffic
++UPF_CORE_MAC = "3c:fd:fe:b4:fe:bc"  # MAC address of N6 for the UPF/BESS
++UPF_ACCESS_MAC = "3c:fd:fe:b4:fe:bd"  # MAC address of N3 for the UPF/BESS
+ 
+ # Port setup
+ TREX_SENDER_PORT = 1

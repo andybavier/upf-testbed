@@ -273,15 +273,27 @@ order. `baseline`'s TRex statistics:
 | 3 | `qos-metrics-checks` + BESS fix (`qos-checks-bess`) | 60 / 60 / 60 µs | 48 / 45 / 0 | 1,207 / 1,268 / 648 µs |
 | 4 | **`main` `d7652e834` (`main-today`)** | 60 / **400** / **600** µs | 54 / **489** / **683** | 1,241 / 1,129 / 1,521 µs |
 | 5 | #1442 again (`pr4-aba`) | 60 / 60 / 60 µs | 0 / 47 / 0 | 294 / 1,245 / 946 µs |
+| 6 | `main` + BESS fix + no-clear `qos_metrics` (`qos-degraded`) | 60 / 60 / 60 µs | 34 / 71 / 14 | 1,180 / 1,356 / 1,125 µs |
+| 7 | **`main` again (`main-repeat`)** | 60 / 60 / **700** µs | 40 / 31 / **746** | 1,378 / 1,173 / 1,142 µs |
 
 `main` degrades from its second run, as on 2026-11-08 and in phase 2. With
 #1442 it doesn't, in twelve runs, before and after `main`, so it isn't the
 time of day or the nodes' state. What #1442 changes on this path is that
 `@autocleanup`'s read now flips and clears the table the traffic is counted
 in; on `main` that table is never read or cleared for as long as the UPF runs.
-How an uncleared table slows the datapath isn't measured here. One candidate:
-the table is reset with `rte_hash_reset` only when it's read, so on `main`
-it keeps every flow key every test has used.
+How an uncleared table slows the datapath isn't measured here, and set 6
+argues against the simplest story. It ran `main`'s agent and PTF read, so
+nothing cleared the table either, plus the BESS read fix and a `qos_metrics`
+that snapshots the table without clearing it: flip, read the retired table
+with `clear=False`, flip back, before and after its traffic
+(`qos-degraded-experiment` on andybavier/upf, `4684b47fd`). It didn't
+degrade, while `main` alone did in both of today's sets (onset at run 2 in
+one, run 3 in the other, as on 2026-11-08). Its snapshots also showed the
+table held only the 10,000 keys `qos_metrics` uses after three suites, so it
+doesn't fill up with every test's keys. With an onset that moves between runs
+2 and 3, one set that didn't degrade in three runs isn't conclusive, but it
+suggests that flipping or reading the table, rather than clearing it, is
+what keeps the slowdown away.
 
 This is the PTF path, where the tests are the only reader. A deployed UPF
 whose metrics are scraped flips and clears the tables on every scrape; one
@@ -351,8 +363,10 @@ In dependency order, with their state on 2026-12-03:
 - Run the `qos-metrics-checks` branch's `qos_metrics` on a degrading UPF
   (after `main`'s runs, or `main` with only the BESS fix), to see how far a
   slow UPF moves its numbers, then propose limits on #1443.
-- Measure how an uncleared `FlowMeasure` table slows the datapath, if the
-  mechanism matters beyond #1442.
+- Find what triggers #1392: repeat set 6, and try `main` with only a flip
+  (no read) between runs, then only a read without a flip.
+- Measure `qos_metrics`'s new checks on a degrading UPF. Set 6 was meant to,
+  but its snapshots kept the UPF from degrading.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
   `test/integration` on the upf node, routing and neighbor scenarios, and
   restart and reconciliation tests.

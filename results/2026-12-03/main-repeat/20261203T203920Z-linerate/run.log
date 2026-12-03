@@ -1,0 +1,151 @@
+++ pwd
++ TEST_DIR=/var/lib/upf-testbed/src/upf/ptf
++ getopts t: flag
++ case "${flag}" in
++ testdir=tests/linerate
++ getopts t: flag
++ testName=
++ runName=ptf-13223
++ source .env
+++ TESTER_DOCKER_IMG=bess-upf-ptf
+++ UPF_ADDR=128.105.144.36:10514
+++ TREX_ADDR=172.17.0.1
++ echo '*** Starting tests in container (ptf-13223)...'
+*** Starting tests in container (ptf-13223)...
+++ test -t 0
+++ echo -t
++ it=-t
++ docker run --name ptf-13223 -t --privileged -v /var/lib/upf-testbed/src/upf/ptf:/upf-tests/ -v /var/lib/upf-testbed/src/upf/ptf/log:/tmp bess-upf-ptf python3 -u /upf-tests/lib/ptf_runner.py --ptf-dir /upf-tests/tests/linerate --trex-address 172.17.0.1 --bess-address 128.105.144.36:10514 --trex-config /upf-tests/config/trex-cfg-for-ptf.yaml --xunit --xunit-dir /tmp/ptf-logs
+2026-12-03 20:39:22,578 INFO Starting TRex daemon client...
+2026-12-03 20:39:22,578 INFO Pushing TRex config /upf-tests/config/trex-cfg-for-ptf.yaml to the server
+2026-12-03 20:39:33,650 INFO Running linerate test(s)...
+Device "ptfdummy" does not exist.
+net.ipv6.conf.ptfdummy.disable_ipv6 = 1
+2026-12-03 20:39:33,682 INFO Executing PTF command: ptf --test-dir /upf-tests/tests/linerate --pypath /upf-tests/lib -i 296@ptfdummy --test-params=bess_upf_addr='128.105.144.36:10514';trex_server_addr='172.17.0.1' --xunit --xunit-dir /tmp/ptf-logs
+Using packet manipulation module: ptf.packet_scapy
+
+Running tests...
+----------------------------------------------------------------------
+  baseline.DownlinkPerformanceBaselineTest ... Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 10.184494018554688
+Tearing down STLClient...
+Closing gRPC channel...
+ok (136.816s)
+  mbr.DlAppMbrConformingTest ... 
+Testing app MBR 10.0 Mbps...
+ TX rate with Ethernet overhead: 10.0 Mbps (101.0%)
+ 1.02s: TX 8.9 Mbps (805.0 pps) --> RX 9.1 Mbps (~0.1% pkt loss) *
+ 2.01s: TX 10.0 Mbps (876.2 pps) --> RX 10.3 Mbps (~0.0% pkt loss)
+ 3.01s: TX 10.0 Mbps (890.0 pps) --> RX 10.3 Mbps (~0.1% pkt loss)
+Testing app MBR 50.0 Mbps...
+ TX rate with Ethernet overhead: 50.0 Mbps (101.0%)
+ 1.02s: TX 44.3 Mbps (4.0 Kpps) --> RX 45.4 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 50.0 Mbps (4.4 Kpps) --> RX 51.3 Mbps (~0.0% pkt loss)
+ 3.01s: TX 50.0 Mbps (4.5 Kpps) --> RX 51.3 Mbps (~0.0% pkt loss)
+Testing app MBR 100.0 Mbps...
+ TX rate with Ethernet overhead: 100.0 Mbps (101.0%)
+ 1.02s: TX 88.6 Mbps (8.0 Kpps) --> RX 90.8 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 100.0 Mbps (8.7 Kpps) --> RX 102.6 Mbps (~0.0% pkt loss)
+ 3.01s: TX 100.0 Mbps (8.9 Kpps) --> RX 102.6 Mbps (~0.0% pkt loss)
+Testing app MBR 200.0 Mbps...
+ TX rate with Ethernet overhead: 200.0 Mbps (101.0%)
+ 1.02s: TX 177.4 Mbps (16.1 Kpps) --> RX 181.9 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 200.0 Mbps (17.5 Kpps) --> RX 205.1 Mbps (~0.0% pkt loss)
+ 3.01s: TX 200.0 Mbps (17.8 Kpps) --> RX 205.1 Mbps (~0.0% pkt loss)
+Tearing down STLClient...
+Closing gRPC channel...
+ok (16.996s)
+  mbr.DlAppMbrNonConformingTest ... 
+Testing app MBR 10.0 Mbps...
+ TX rate with Ethernet overhead: 20.2 Mbps (101.0%)
+ 1.02s: TX 17.9 Mbps (1.6 Kpps) --> RX 9.3 Mbps (~49.4% pkt loss) *
+ 2.01s: TX 20.2 Mbps (1.8 Kpps) --> RX 10.4 Mbps (~49.9% pkt loss)
+ 3.01s: TX 20.2 Mbps (1.8 Kpps) --> RX 10.4 Mbps (~49.8% pkt loss)
+Testing app MBR 50.0 Mbps...
+ TX rate with Ethernet overhead: 101.0 Mbps (101.0%)
+ 1.02s: TX 89.7 Mbps (8.1 Kpps) --> RX 46.6 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 101.0 Mbps (8.9 Kpps) --> RX 51.9 Mbps (~49.9% pkt loss)
+ 3.01s: TX 101.0 Mbps (9.0 Kpps) --> RX 52.0 Mbps (~49.8% pkt loss)
+Testing app MBR 100.0 Mbps...
+ TX rate with Ethernet overhead: 202.0 Mbps (101.0%)
+ 1.02s: TX 179.1 Mbps (16.3 Kpps) --> RX 93.1 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 202.1 Mbps (17.6 Kpps) --> RX 103.9 Mbps (~49.9% pkt loss)
+ 3.01s: TX 202.0 Mbps (18.0 Kpps) --> RX 103.9 Mbps (~49.9% pkt loss)
+Testing app MBR 200.0 Mbps...
+ TX rate with Ethernet overhead: 404.0 Mbps (101.0%)
+ 1.02s: TX 358.2 Mbps (32.5 Kpps) --> RX 186.2 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 404.0 Mbps (35.3 Kpps) --> RX 207.8 Mbps (~49.9% pkt loss)
+ 3.01s: TX 404.0 Mbps (36.0 Kpps) --> RX 207.7 Mbps (~49.9% pkt loss)
+Tearing down STLClient...
+Closing gRPC channel...
+ok (16.462s)
+  mbr.UlAppMbrConformingTest ... 
+Testing app MBR 10.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 10.3 Mbps (103.6%)
+ 1.02s: TX 9.1 Mbps (804.0 pps) --> RX 8.9 Mbps (~0.1% pkt loss) *
+ 2.01s: TX 10.3 Mbps (875.8 pps) --> RX 10.0 Mbps (~0.1% pkt loss)
+ 3.01s: TX 10.2 Mbps (890.6 pps) --> RX 10.0 Mbps (~0.0% pkt loss)
+Testing app MBR 50.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 51.3 Mbps (103.6%)
+ 1.02s: TX 45.5 Mbps (4.0 Kpps) --> RX 44.4 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 51.3 Mbps (4.4 Kpps) --> RX 50.0 Mbps (~0.0% pkt loss)
+ 3.01s: TX 51.3 Mbps (4.5 Kpps) --> RX 50.0 Mbps (~0.0% pkt loss)
+Testing app MBR 100.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 102.6 Mbps (103.6%)
+ 1.02s: TX 90.9 Mbps (8.0 Kpps) --> RX 88.7 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 102.6 Mbps (8.8 Kpps) --> RX 100.0 Mbps (~0.0% pkt loss)
+ 3.01s: TX 102.6 Mbps (8.9 Kpps) --> RX 100.0 Mbps (~0.0% pkt loss)
+Testing app MBR 200.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 205.1 Mbps (103.6%)
+ 1.02s: TX 182.0 Mbps (16.1 Kpps) --> RX 177.6 Mbps (~0.0% pkt loss) *
+ 2.01s: TX 205.1 Mbps (17.5 Kpps) --> RX 200.0 Mbps (~0.0% pkt loss)
+ 3.01s: TX 205.1 Mbps (17.8 Kpps) --> RX 200.0 Mbps (~0.0% pkt loss)
+Tearing down STLClient...
+Closing gRPC channel...
+ok (16.554s)
+  mbr.UlAppMbrNonConformingTest ... 
+Testing app MBR 10.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 20.7 Mbps (103.6%)
+ 1.02s: TX 18.4 Mbps (1.6 Kpps) --> RX 9.1 Mbps (~49.4% pkt loss) *
+ 2.01s: TX 20.7 Mbps (1.8 Kpps) --> RX 10.1 Mbps (~49.8% pkt loss)
+ 3.01s: TX 20.7 Mbps (1.8 Kpps) --> RX 10.1 Mbps (~49.9% pkt loss)
+Testing app MBR 50.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 103.6 Mbps (103.6%)
+ 1.02s: TX 92.0 Mbps (8.1 Kpps) --> RX 45.5 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 103.6 Mbps (8.9 Kpps) --> RX 50.6 Mbps (~49.9% pkt loss)
+ 3.01s: TX 103.5 Mbps (9.0 Kpps) --> RX 50.6 Mbps (~49.9% pkt loss)
+Testing app MBR 100.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 207.2 Mbps (103.6%)
+ 1.02s: TX 183.5 Mbps (16.2 Kpps) --> RX 90.7 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 207.0 Mbps (17.7 Kpps) --> RX 101.2 Mbps (~49.9% pkt loss)
+ 3.01s: TX 207.4 Mbps (17.9 Kpps) --> RX 101.4 Mbps (~49.9% pkt loss)
+Testing app MBR 200.0 Mbps...
+ TX rate with Ethernet+GTPU overhead: 414.4 Mbps (103.6%)
+ 1.02s: TX 367.0 Mbps (32.5 Kpps) --> RX 181.4 Mbps (~49.3% pkt loss) *
+ 2.01s: TX 414.4 Mbps (35.3 Kpps) --> RX 202.6 Mbps (~49.9% pkt loss)
+ 3.01s: TX 414.4 Mbps (36.0 Kpps) --> RX 202.6 Mbps (~49.9% pkt loss)
+Tearing down STLClient...
+Closing gRPC channel...
+ok (16.557s)
+  qos_metrics.PerFlowQosMetricsTest ... Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 11.413469552993774
+Tearing down STLClient...
+Closing gRPC channel...
+ok (118.060s)
+
+----------------------------------------------------------------------
+Ran 6 tests in 321.447s
+
+OK
+
+Generating XML reports...
+Generated XML report: /tmp/ptf-logs/TEST-baseline.DownlinkPerformanceBaselineTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-mbr.DlAppMbrConformingTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-mbr.DlAppMbrNonConformingTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-mbr.UlAppMbrConformingTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-mbr.UlAppMbrNonConformingTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-qos_metrics.PerFlowQosMetricsTest.xml
