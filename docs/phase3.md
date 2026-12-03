@@ -261,7 +261,7 @@ scrape read the stats (80,691 `upf_session_*` lines), so it flipped the
 tables; before #1442 the next run would have errored on its first read. No
 test logged `refusing to read active buffer`, and every run passed.
 
-### #1392 is the uncleared table
+### #1392 and the uncleared table
 
 Four sets of three linerate runs, each on one UPF started fresh, in this
 order. `baseline`'s TRex statistics:
@@ -303,6 +303,11 @@ table.
 The ≥ 1 ms counts and max vary on every branch (0 to 164 packets with
 #1442): occasional stalls, not the run-over-run growth #1392 describes.
 
+#1392 was closed the same day and isn't being pursued: the maintainer who
+runs these tests hasn't seen it, and no one has reported UPF performance
+problems. It needs repeated suites on one UPF that nothing scrapes, and even
+then `baseline` passed in every run today, so what triggers it stays unknown.
+
 ### `FlowMeasure`'s read left out the histogram counts
 
 The first `qos-checks` runs reported 10,000 flows and 0 packets. A
@@ -324,8 +329,9 @@ Commit `0248454df` on `qos-metrics-checks` fills them in. With it
 The slow packets come in bursts and show up before QoS as well as after, so
 they look like occasional stalls rather than one slow stage. At most 0.024%
 of packets were at or above 100 µs, against the branch's provisional limit of
-0.1%. `qos_metrics` on `main` wasn't run with these checks, so how far a
-degraded UPF moves them is still open.
+0.1%. `qos_metrics` on `main` wasn't run with these checks, and with #1392
+closed there's no degraded UPF to calibrate against, so limits would come
+from these healthy runs plus headroom.
 
 ## Upstream fixes
 
@@ -360,13 +366,9 @@ In dependency order, with their state on 2026-12-03:
 
 ## Next
 
-- Run the `qos-metrics-checks` branch's `qos_metrics` on a degrading UPF
-  (after `main`'s runs, or `main` with only the BESS fix), to see how far a
-  slow UPF moves its numbers, then propose limits on #1443.
-- Find what triggers #1392: repeat set 6, and try `main` with only a flip
-  (no read) between runs, then only a read without a flip.
-- Measure `qos_metrics`'s new checks on a degrading UPF. Set 6 was meant to,
-  but its snapshots kept the UPF from degrading.
+- Propose limits for `qos_metrics`'s new checks on #1443, from the healthy
+  runs above plus headroom, once the maintainers say whether they want the
+  BESS read change and in which PR.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
   `test/integration` on the upf node, routing and neighbor scenarios, and
   restart and reconciliation tests.
