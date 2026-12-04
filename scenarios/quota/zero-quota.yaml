@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  A Volume Quota of zero at establishment stops the traffic from the start
+  (TS 29.244 clause 5.2.2.3.1 NOTE 3); a quota granted later lets it through.
+  The PR reports a zero quota only when there is usage to report, so the
+  report is recorded but not required.
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 0}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: dl
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: dl, max: 0.01}
+      gate: {module: appQERLookup, gate: 7, min: 9000}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 3s, required: false}
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 1GB}]}
+  - wait: 1.5s
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: dl, min: 0.99}
+      gate: {module: appQERLookup, gate: 7, max: 0}
+  - stop: all
+  - delete: ue1

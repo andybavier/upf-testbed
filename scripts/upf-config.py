@@ -3,8 +3,10 @@
 """Write the UPF config for this testbed from a UPF checkout's conf/upf.jsonc.
 
 Applies what the PTF README asks for (DPDK mode, `measure_flow`, N3 named
-`access` and N6 named `core`) and drops the example PFCP peers, since the PTF
-tests program BESS directly.
+`access` and N6 named `core`) and drops the example PFCP peers: the PTF tests
+program BESS directly, and the harness associates from the trex node itself.
+`--usage-reporting` turns on URR usage reporting for the harness's quota
+scenarios.
 """
 
 from __future__ import annotations
@@ -46,6 +48,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("src", help="the checkout's conf/upf.jsonc")
     parser.add_argument("out")
+    parser.add_argument("--usage-reporting", action="store_true",
+                        help="set enable_usage_reporting (needs a UPF with #1407)")
+    parser.add_argument("--urr-poll-interval", help="urr_poll_interval, e.g. 1s")
+    parser.add_argument("--heartbeats", action="store_true",
+                        help="have the UPF send PFCP heartbeats (enable_hbTimer)")
     args = parser.parse_args()
 
     with open(args.src) as f:
@@ -56,6 +63,12 @@ def main() -> None:
     config["core"]["ifname"] = "core"
     config["workers"] = 1
     config.setdefault("cpiface", {})["peers"] = []
+    if args.usage_reporting:
+        config["enable_usage_reporting"] = True
+    if args.urr_poll_interval:
+        config["urr_poll_interval"] = args.urr_poll_interval
+    if args.heartbeats:
+        config["enable_hbTimer"] = True
 
     with open(args.out, "w") as f:
         json.dump(config, f, indent=4)

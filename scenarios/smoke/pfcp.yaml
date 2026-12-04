@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  PFCP only, no traffic: association, a session with a quota, modifications
+  that grant, update and remove, and deletion. Runs against any pfcpiface,
+  including one on a laptop against pkg/fake_bess (--no-traffic --no-bess).
+requires: {usage_reporting: true}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu, volth], volume_threshold: 1GB,
+            volume_quota: 30MB}]
+  ue2:
+    ue_ip: 16.0.0.2
+    ul_teid: 0x1002
+    dl_teid: 0x2002
+    qers: [{id: 1, mbr: 100Mbps}, {id: 2, mbr: 1Gbps}]
+    urrs: [{id: 1, triggers: [volqu], volume_quota: 0}]
+    pdrs:
+      - {id: 1, dir: ul, qers: [1, 2], urrs: [1]}
+      - {id: 2, dir: dl, qers: [1, 2], urrs: [1],
+         sdf: "permit out udp from 0.0.0.0/0 5001 to assigned"}
+
+steps:
+  - establish: ue1
+  - establish: ue2
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 50MB}]}
+  - modify: {session: ue1, update_qer: [{id: 1, mbr: 500Mbps}]}
+  - modify: {session: ue2, update_urr: [{id: 1, volume_quota: 1GB}]}
+  - modify:
+      session: ue2
+      update_pdr: [{id: 1, urrs: []}, {id: 2, urrs: []}]
+      remove_urr: [1]
+  - modify:
+      session: ue1
+      update_urr: [{id: 1, triggers: [volqu, timqu]}]
+      expect_cause: 73
+  - wait: 3s
+  - delete: ue1
+  - delete: ue2

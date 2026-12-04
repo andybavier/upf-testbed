@@ -54,34 +54,20 @@ TEST="${2:-}"
 load_ports
 [[ -n "${PORT0_PEER_MAC:-}" ]] || die "ports.env has no peer MACs; rerun startup.sh"
 
-SRC="$STATE_DIR/src/upf"
 LABEL="${LABEL:-${UPF_REF//\//_}}"
 OUT="$STATE_DIR/results/$LABEL/$(date -u +%Y%m%dT%H%M%SZ)-$SUITE${TEST:+-$TEST}"
 mkdir -p "$OUT"
 log "Results go to $OUT"
 
 # Check out the UPF, discarding the previous run's local config edits.
-if ((FETCH)); then
-	[[ -d "$SRC/.git" ]] || git clone -q "$UPF_REPO" "$SRC"
-	git -C "$SRC" fetch -q "$UPF_REPO" "$UPF_REF"
-	git -C "$SRC" reset -q --hard
-	git -C "$SRC" checkout -q --detach FETCH_HEAD
-fi
-git -C "$SRC" reset -q --hard
+checkout_upf "$UPF_REPO" "$UPF_REF" "$FETCH"
 for patch in "${PATCHES[@]}"; do
 	git -C "$SRC" apply "$patch" || die "$patch doesn't apply"
 	log "Applied $patch"
 done
 
-# Build the PTF image and BESS Python protobufs if this commit doesn't have them.
 commit="$(git -C "$SRC" rev-parse HEAD)"
-if [[ "$(cat "$STATE_DIR/ptf-image-commit" 2> /dev/null)" != "$commit" ]] ||
-	! docker image inspect bess-upf-ptf > /dev/null 2>&1; then
-	log "Building the PTF image; log in /var/log/upf-testbed/ptf-build.log"
-	make -C "$SRC/ptf" build > /var/log/upf-testbed/ptf-build.log 2>&1 ||
-		die "PTF build failed; see /var/log/upf-testbed/ptf-build.log"
-	echo "$commit" > "$STATE_DIR/ptf-image-commit"
-fi
+ensure_ptf_image
 
 # Adapt the PTF config to this testbed: TRex's ports and threads, and the MACs
 # of both ends of each link. Keep the repo's DP core count, memory pools and
@@ -120,12 +106,7 @@ if ! ss -ltn | grep -q ':8090 '; then
 		die "the TRex daemon did not start"
 	}
 fi
-# Keep TRex's control ports off the public control network.
-control="$(ip -o route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1) }')"
-for port in 4500 4501 8090; do
-	iptables -C INPUT -i "$control" -p tcp --dport "$port" -j DROP 2> /dev/null ||
-		iptables -I INPUT -i "$control" -p tcp --dport "$port" -j DROP
-done
+close_trex_ports
 
 upf_ip="$(python3 "$TESTBED_DIR/scripts/manifest.py" ip upf)"
 trex_ip="$(ip -4 -o addr show docker0 | awk '{ split($4, a, "/"); print a[1] }')"

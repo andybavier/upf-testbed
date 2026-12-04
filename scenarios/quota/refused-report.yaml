@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  A VOLQU report the control plane refuses is due again while VOLQU is set,
+  since the stopped traffic would trigger nothing else; the traffic stays
+  stopped meanwhile.
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 20MB}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - report_policy: {refuse: 1, cause: 64}
+  - start: dl
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 5s}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: dl, max: 0.01}
+      no_report: {session: ue1, trigger: volqu}
+  - stop: all
+  - delete: ue1

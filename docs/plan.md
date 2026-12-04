@@ -140,6 +140,10 @@ were posted on the PR, which was merged as `84bba45a3`. See
   stats reads turned out not to work, and `qos_metrics`' latency checks
   can't fail; see [phase3.md](phase3.md#upstream-fixes) for the upstream
   fixes.
+- [x] A PFCP harness that plays the control plane from the trex node, with
+  TRex traffic and BESS gate counters, and YAML scenarios
+  ([harness.md](harness.md)). Its first scenarios test the URR volume quota
+  of omec-project/upf#1424; not yet run on hardware.
 - Run `test/integration` on the `upf` node.
 - Give the `bess` container the capabilities its kernel slow path needs (see
   [phase3.md](phase3.md#known-issues)) before tests that need ARP or ICMP
@@ -148,7 +152,8 @@ were posted on the PR, which was merged as `84bba45a3`. See
   `route_control.py`: next hops that resolve late, route changes and neighbor
   changes while traffic runs.
 - Restart and reconciliation: kill `bessd` or the agent mid-traffic, stall a
-  BESS batch, then check that installed rules match the sessions.
+  BESS batch, then check that installed rules match the sessions. These build
+  on the harness, which needs a step that acts on the upf node for them.
 - Linerate baselines with `testbed compare` to catch performance regressions.
 
 ### Phase 4: End to end

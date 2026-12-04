@@ -29,6 +29,10 @@ thresholds set from how much those runs varied.
 On 2026-12-03, [omec-project/upf#1442] ran without restarts and, in an A-B-A
 comparison against `main`, stopped #1392's run-over-run slowdown
 ([details](docs/phase3.md#2026-12-03-1442-on-hardware)).
+`pfcpiface` itself is tested with a PFCP harness that plays the control
+plane and checks what the UPF reports and does to traffic
+([docs/harness.md](docs/harness.md)); its first scenarios cover
+[omec-project/upf#1424]'s volume quota.
 See [docs/plan.md](docs/plan.md).
 
 ## Layout
@@ -44,10 +48,14 @@ See [docs/plan.md](docs/plan.md).
 | `scripts/phase1.sh` | Runs the phase 1 receive tests and summarizes them |
 | `scripts/trex-rx-check.sh` | Checks whether any TRex release receives on this host, using its own client |
 | `scripts/rx-check.py` | The client side of `trex-rx-check.sh` |
-| `scripts/upf.sh` | Builds the BESS UPF from a branch and runs it in DPDK mode on the upf node |
+| `scripts/upf.sh` | Builds the BESS UPF from a branch and runs it in DPDK mode on the upf node, optionally with usage reporting |
 | `scripts/upf-config.py` | Writes the UPF config the PTF tests need |
 | `scripts/ptf.sh` | Runs the PTF unary or linerate suite from the trex node |
 | `scripts/ptf-metrics.py` | Appended to the branch's PTF library to record the TRex statistics tests read |
+| `scripts/harness.sh` | Runs harness scenarios from the trex node, in the PTF image of the branch under test |
+| `harness/` | The PFCP harness: a scripted control plane, TRex traffic and BESS gate counters |
+| `scenarios/` | Harness scenarios, such as the URR volume quota tests in `scenarios/quota/` |
+| `tests/` | Offline tests of the harness (`python3 -m unittest discover tests`) |
 | `scripts/compare.py` | Compares PTF results between two sets of runs, such as `main` and a branch |
 | `scripts/manifest.py` | Reads peer MACs and control addresses from the CloudLab manifest |
 | `results/` | Raw results of recorded runs, by date and label |
@@ -57,3 +65,4 @@ See [docs/plan.md](docs/plan.md).
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
 [omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
+[omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424

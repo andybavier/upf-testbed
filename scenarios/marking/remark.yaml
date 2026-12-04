@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  A modification that gives every PDR a second QER makes the marking choose
+  a session QER again; the PR now writes the PDRs and QERs the marking moved.
+  Traffic must keep flowing through it, and with usage reporting on, a quota
+  must still stop it. Run it with usage reporting off too: the last part then
+  shows no stop, and its checks are expected to fail.
+requires: {urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 10GB}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+  ul: {session: ue1, dir: ul, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: [dl, ul]
+  - measure: {window: 2s}
+  - expect:
+      delivered:
+        - {stream: dl, min: 0.99}
+        - {stream: ul, min: 0.99}
+  - modify:
+      session: ue1
+      create_qer: [{id: 2, mbr: 500Mbps}]
+      update_pdr: [{id: 1, qers: [1, 2]}, {id: 2, qers: [1, 2]}]
+  - wait: 1s
+  - measure: {window: 3s}
+  - expect:
+      delivered:
+        - {stream: dl, min: 0.99}
+        - {stream: ul, min: 0.99}
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 20MB}]}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s, required: false}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered:
+        - {stream: dl, max: 0.01}
+        - {stream: ul, max: 0.01}
+  - stop: all
+  - delete: ue1

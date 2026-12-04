@@ -364,8 +364,22 @@ In dependency order, with their state on 2026-12-03:
   routing and neighbor scenarios, will need `--cap-add NET_ADMIN` and possibly
   `NET_RAW`.
 
+## The PFCP harness
+
+The PTF suites program BESS directly, so nothing so far exercised
+`pfcpiface`. [`harness/`](../harness) plays the control plane from the trex
+node, sends each session's traffic from TRex and reads BESS's QoS gate
+counters, driven by YAML scenarios under [`scenarios/`](../scenarios); see
+[harness.md](harness.md). It was written to test omec-project/upf#1424's URR
+volume quota, which the maintainers asked us to check on native BESS, and
+was tested on a laptop against that PR's `pfcpiface` with `pkg/fake_bess`,
+PFCP only. Its first hardware run is next.
+
 ## Next
 
+- Run the #1424 scenarios on hardware ([harness.md](harness.md#testing-1424))
+  and report on the PR, with a PTF unary and linerate A-B-A against `main`
+  for the datapath side.
 - Propose limits for `qos_metrics`'s new checks on #1443, from the healthy
   runs above plus headroom, once the maintainers say whether they want the
   BESS read change and in which PR.

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# upf.sh build [--repo URL] [--ref REF] | start | stop | status
+# upf.sh build [--repo URL] [--ref REF] | start [OPTIONS] | stop | status
 #
 # Build the BESS UPF from a UPF branch and run it in DPDK mode on the upf
 # node's experiment ports, the way the UPF's scripts/docker_setup.sh does, with
-# the addresses the PTF tests expect.
+# the addresses the PTF tests expect. `start` takes upf-config.py's options:
+# --usage-reporting, --urr-poll-interval D and --heartbeats.
 
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -13,12 +14,12 @@ require_root
 
 UPF_REPO=https://github.com/omec-project/upf
 UPF_REF=main
-SRC="$STATE_DIR/src/upf"
 CONF="$STATE_DIR/upf-conf"
 LOGDIR=/var/log/upf-testbed
 BESSD_PORT=10514
 GUI_PORT=8000
 METRICS_PORT=8080
+PFCP_PORT=8805
 CONTAINERS=(bess-routectl bess-pfcp bess-web bess pause)
 
 # From scripts/docker_setup.sh; the PTF tests assume them (N3_IP, GNB_IP and a
@@ -62,18 +63,29 @@ stop() {
 	while iptables -D DOCKER-USER -m comment --comment upf-testbed -j DROP 2> /dev/null; do :; done
 }
 
-# Docker publishes BESS's gRPC, web and metrics ports on the public control
-# network; only let the trex node reach them.
+# Docker publishes BESS's gRPC, web and metrics ports and pfcpiface's PFCP
+# port on the public control network; only let the trex node reach them.
 firewall() {
 	local trex_ip control
 	trex_ip="$(python3 "$TESTBED_DIR/scripts/manifest.py" ip trex)"
-	control="$(ip -o route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1) }')"
+	control="$(control_iface)"
 	iptables -I DOCKER-USER -i "$control" ! -s "$trex_ip" -p tcp \
 		-m multiport --dports "$BESSD_PORT,$GUI_PORT,$METRICS_PORT" \
+		-m comment --comment upf-testbed -j DROP
+	iptables -I DOCKER-USER -i "$control" ! -s "$trex_ip" -p udp --dport "$PFCP_PORT" \
 		-m comment --comment upf-testbed -j DROP
 }
 
 start() {
+	local config_opts=()
+	while (($#)); do
+		case "$1" in
+		--usage-reporting | --heartbeats) config_opts+=("$1") ;;
+		--urr-poll-interval) config_opts+=("$1" "$2") && shift ;;
+		*) die "unknown option $1" ;;
+		esac
+		shift
+	done
 	load_ports
 	[[ -n "${PORT0_PEER_MAC:-}" ]] || die "ports.env has no peer MACs; rerun startup.sh"
 	local tag
@@ -85,10 +97,12 @@ start() {
 
 	rm -rf "$CONF"
 	cp -r "$SRC/conf" "$CONF"
-	python3 "$TESTBED_DIR/scripts/upf-config.py" "$SRC/conf/upf.jsonc" "$CONF/upf.jsonc"
+	python3 "$TESTBED_DIR/scripts/upf-config.py" "${config_opts[@]}" "$SRC/conf/upf.jsonc" "$CONF/upf.jsonc"
+	echo "${config_opts[*]}" > "$STATE_DIR/upf-config-opts"
 
 	docker run --name pause -td --restart unless-stopped \
 		-p "$BESSD_PORT:$BESSD_PORT" -p "$GUI_PORT:$GUI_PORT" -p "$METRICS_PORT:$METRICS_PORT" \
+		-p "$PFCP_PORT:$PFCP_PORT/udp" \
 		--hostname "$(hostname)" registry.k8s.io/pause > /dev/null
 	firewall
 	mkdir -p /var/run/netns
@@ -141,10 +155,12 @@ start() {
 		"upf-bess:$tag" -i "${IFACES[@]}" > /dev/null
 	log "UPF is up on CPUs $cpus: access ${PORT0_PCI}, core ${PORT1_PCI}; BESS gRPC on port $BESSD_PORT"
 	log "Images built from: $(cat "$STATE_DIR/upf-image-commit" 2> /dev/null || echo unknown)"
+	log "Config options: ${config_opts[*]:-none}; PFCP on UDP port $PFCP_PORT"
 }
 
 status() {
 	echo "images built from: $(cat "$STATE_DIR/upf-image-commit" 2> /dev/null || echo unknown)"
+	echo "config options: $(cat "$STATE_DIR/upf-config-opts" 2> /dev/null || echo none)"
 	docker ps --filter name=bess --filter name=pause --format '{{.Names}}\t{{.Status}}'
 	docker exec bess ./bessctl show port 2> /dev/null || true
 }
@@ -154,11 +170,14 @@ build)
 	shift
 	build "$@"
 	;;
-start) start ;;
+start)
+	shift
+	start "$@"
+	;;
 stop)
 	stop
 	log "UPF stopped"
 	;;
 status) status ;;
-*) die "usage: upf.sh build [--repo URL] [--ref REF] | start | stop | status" ;;
+*) die "usage: upf.sh build [--repo URL] [--ref REF] | start [--usage-reporting] [--urr-poll-interval D] [--heartbeats] | stop | status" ;;
 esac

@@ -7,6 +7,8 @@ STATE_DIR=/var/lib/upf-testbed
 PORTS_ENV="$STATE_DIR/ports.env"
 TREX_DIR="${TREX_DIR:-/opt/trex}"
 TREX_VERSION="${TREX_VERSION:-v3.08}"
+# The UPF checkout the trex node tests from (ptf.sh, harness.sh).
+SRC="$STATE_DIR/src/upf"
 
 # Experiment port addresses from profile.py, in TRex port order: port 0 is
 # access (N3), port 1 is core (N6), matching the UPF's PTF tests.
@@ -57,4 +59,46 @@ node_cpus() {
 
 require_root() {
 	((EUID == 0)) || die "run this with sudo"
+}
+
+# The control network interface.
+control_iface() {
+	ip -o route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1) }'
+}
+
+# Check out a UPF branch in $SRC, discarding local edits a previous run made.
+# checkout_upf REPO REF FETCH: with FETCH 0, test the checkout as it is.
+checkout_upf() {
+	local repo="$1" ref="$2" fetch="$3"
+	if ((fetch)); then
+		[[ -d "$SRC/.git" ]] || git clone -q "$repo" "$SRC"
+		git -C "$SRC" fetch -q "$repo" "$ref"
+		git -C "$SRC" reset -q --hard
+		git -C "$SRC" checkout -q --detach FETCH_HEAD
+	fi
+	git -C "$SRC" reset -q --hard
+}
+
+# Build the PTF image and BESS Python protobufs if $SRC's commit doesn't have
+# them. The harness runs in the same image.
+ensure_ptf_image() {
+	local commit
+	commit="$(git -C "$SRC" rev-parse HEAD)"
+	if [[ "$(cat "$STATE_DIR/ptf-image-commit" 2> /dev/null)" != "$commit" ]] ||
+		! docker image inspect bess-upf-ptf > /dev/null 2>&1; then
+		log "Building the PTF image; log in /var/log/upf-testbed/ptf-build.log"
+		make -C "$SRC/ptf" build > /var/log/upf-testbed/ptf-build.log 2>&1 ||
+			die "PTF build failed; see /var/log/upf-testbed/ptf-build.log"
+		echo "$commit" > "$STATE_DIR/ptf-image-commit"
+	fi
+}
+
+# Keep TRex's control ports off the public control network.
+close_trex_ports() {
+	local control port
+	control="$(control_iface)"
+	for port in 4500 4501 8090; do
+		iptables -C INPUT -i "$control" -p tcp --dport "$port" -j DROP 2> /dev/null ||
+			iptables -I INPUT -i "$control" -p tcp --dport "$port" -j DROP
+	done
 }

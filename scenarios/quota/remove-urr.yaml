@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  Removing a URR whose quota is exhausted reopens the gate it closed, and
+  its final usage comes back in the Session Modification Response.
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 20MB}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: dl
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s}
+  - wait: 2s
+  - measure: {window: 2s}
+  - expect: {delivered: {stream: dl, max: 0.01}}
+  - modify:
+      session: ue1
+      update_pdr: [{id: 1, urrs: []}, {id: 2, urrs: []}]
+      remove_urr: [1]
+  - wait_report: {session: ue1, urr: 1, source: modification, timeout: 1s, required: false}
+  # The PR computes the gates before a message's removals, so the gate may
+  # only reopen at the next poll (its Known limits).
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: dl, min: 0.99}
+      gate: {module: appQERLookup, gate: 7, max: 0}
+  - stop: all
+  - delete: ue1

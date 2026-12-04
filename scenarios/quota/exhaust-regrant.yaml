@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  Downlink traffic runs until its URR's Volume Quota is used up, is reported
+  with VOLQU and stops at the quota gate (7) of the application QER; a new
+  quota of the same size reopens it, and it stops again (omec-project/upf#1424).
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 30MB}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: dl
+  - measure: {window: 1s}
+  - expect: {delivered: {stream: dl, min: 0.99}}
+  # 30MB at about 10MB/s, plus up to one poll and the gate write.
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s,
+                  volume_min: 30MB, volume_max: 55MB}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: dl, max: 0.01}
+      gate: {module: appQERLookup, gate: 7, min: 9000}
+      no_report: {session: ue1, trigger: volqu}
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 30MB}]}
+  - wait: 1.5s
+  - measure: {window: 1s}
+  - expect:
+      delivered: {stream: dl, min: 0.99}
+      gate: {module: appQERLookup, gate: 7, max: 0}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s,
+                  volume_min: 30MB, volume_max: 55MB}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect: {delivered: {stream: dl, max: 0.01}}
+  - stop: all
+  - delete: ue1

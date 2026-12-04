@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  As exhaust-regrant, uplink: GTP-U from TRex's access port runs until the
+  quota is used up, then stops at the application QER's quota gate.
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    ul_teid: 0x1001
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 30MB}]
+
+streams:
+  ul: {session: ue1, dir: ul, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: ul
+  - measure: {window: 1s}
+  - expect: {delivered: {stream: ul, min: 0.99}}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s,
+                  volume_min: 30MB, volume_max: 55MB}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered: {stream: ul, max: 0.01}
+      gate: {module: appQERLookup, gate: 7, min: 9000}
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 30MB}]}
+  - wait: 1.5s
+  - measure: {window: 1s}
+  - expect: {delivered: {stream: ul, min: 0.99}}
+  - stop: all
+  - delete: ue1

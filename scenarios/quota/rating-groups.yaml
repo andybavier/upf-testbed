@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  Two rating groups in one session, told apart by application port, each with
+  its own application QER and URR. Only the group whose quota runs out stops.
+requires: {usage_reporting: true, urr_poll_interval: 1s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers:
+      - {id: 1, mbr: 1Gbps}
+      - {id: 2, mbr: 1Gbps}
+    urrs:
+      - {id: 1, measure: [volum], triggers: [volqu], volume_quota: 20MB}
+      - {id: 2, measure: [volum], triggers: [volqu], volume_quota: 10GB}
+    pdrs:
+      - {id: 1, dir: dl, precedence: 10, qers: [1], urrs: [1],
+         sdf: "permit out udp from 0.0.0.0/0 5001 to assigned"}
+      - {id: 2, dir: dl, precedence: 10, qers: [2], urrs: [2],
+         sdf: "permit out udp from 0.0.0.0/0 5002 to assigned"}
+
+streams:
+  rg1: {session: ue1, dir: dl, pps: 5000, size: 1000, app_port: 5001}
+  rg2: {session: ue1, dir: dl, pps: 5000, size: 1000, app_port: 5002}
+
+steps:
+  - establish: ue1
+  - start: [rg1, rg2]
+  - measure: {window: 1s}
+  - expect:
+      delivered:
+        - {stream: rg1, min: 0.99}
+        - {stream: rg2, min: 0.99}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s}
+  - wait: 2s
+  - measure: {window: 3s}
+  - expect:
+      delivered:
+        - {stream: rg1, max: 0.01}
+        - {stream: rg2, min: 0.99}
+      gate: {module: appQERLookup, gate: 7, min: 4500, max: 5500}
+      no_report: {session: ue1, urr: 2, trigger: volqu}
+  - stop: all
+  - delete: ue1
