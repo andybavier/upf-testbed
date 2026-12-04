@@ -1,0 +1,20 @@
+diff --git a/ptf/tests/linerate/qos_metrics.py b/ptf/tests/linerate/qos_metrics.py
+index 6dca5c17b..da3828d7c 100644
+--- a/ptf/tests/linerate/qos_metrics.py
++++ b/ptf/tests/linerate/qos_metrics.py
+@@ -46,6 +46,15 @@ MAX_MEAN_LATENCY_US = 50
+ MAX_FLOWS_P90_LATENCY_US = 50
+ MAX_FLOWS_P90_JITTER_US = 50
+ 
++# upf-testbed: large-read experiment. 80,000 flows make a FlowMeasure read of
++# about 6 MB with the histogram counts, over gRPC's 4 MiB default; it needs the
++# UPF started with --table-size pdrLookup=100000. Each flow gets about 12
++# packets, so the latency limits are lifted: this run checks that the read
++# succeeds and covers every flow, not the latency.
++UE_COUNT = 80_000
++MAX_SLOW_SHARE = 1
++MAX_MEAN_LATENCY_US = MAX_FLOWS_P90_LATENCY_US = MAX_FLOWS_P90_JITTER_US = 10**9
++
+ 
+ class PerFlowQosMetricsTest(TrexTest, GrpcTest):
+     """

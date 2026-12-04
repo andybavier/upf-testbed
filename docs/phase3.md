@@ -380,14 +380,28 @@ PFCP only. Its first hardware run is next.
 - Run the #1424 scenarios on hardware ([harness.md](harness.md#testing-1424))
   and report on the PR, with a PTF unary and linerate A-B-A against `main`
   for the datapath side.
-- Propose limits for `qos_metrics`'s new checks on #1443, from the healthy
-  runs above plus headroom, once the maintainers say whether they want the
-  BESS read change and in which PR.
+- Test [omec-project/upf#1448] (the #1443 checks) on hardware, planned for
+  2026-12-07, and report on the PR:
+  - Unary, then linerate three times on one UPF, at the PR's head. Its
+    `qos_metrics` should pass, with `counted_flows` and `quantile_flows` at
+    10,000 in the `QOS-METRICS` line.
+  - A FlowMeasure read over gRPC's 4 MiB default. With the histogram counts a
+    flow takes about 74 bytes, so 80,000 flows make a read of about 5.9 MB;
+    without them it was about 2.6 MB. Start the UPF with
+    `upf.sh start --table-size pdrLookup=100000` (80,000 PDRs) and run
+    `qos_metrics` alone with `--patch patches/qos-metrics-80k-flows.diff`,
+    which lifts its latency limits. First at `4448b38ff`, the PR before its
+    receive-limit commit: the read should fail with `RESOURCE_EXHAUSTED`. Then
+    at the PR's head: it should pass, covering every flow. The agent's side
+    is covered by a unit test that fails the same way without the limit.
+  - Then propose limits on #1448 from the healthy runs, once the maintainers
+    answer its questions.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
   `test/integration` on the upf node, routing and neighbor scenarios, and
   restart and reconciliation tests.
 
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292
+[omec-project/upf#1448]: https://github.com/omec-project/upf/pull/1448
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
 [omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
 [omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443

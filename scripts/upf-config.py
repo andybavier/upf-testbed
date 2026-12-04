@@ -6,7 +6,8 @@ Applies what the PTF README asks for (DPDK mode, `measure_flow`, N3 named
 `access` and N6 named `core`) and drops the example PFCP peers: the PTF tests
 program BESS directly, and the harness associates from the trex node itself.
 `--usage-reporting` turns on URR usage reporting for the harness's quota
-scenarios.
+scenarios. `--table-size NAME=N` overrides one of `table_sizes`, for runs with
+more sessions than the example config's.
 """
 
 from __future__ import annotations
@@ -53,6 +54,8 @@ def main() -> None:
     parser.add_argument("--urr-poll-interval", help="urr_poll_interval, e.g. 1s")
     parser.add_argument("--heartbeats", action="store_true",
                         help="have the UPF send PFCP heartbeats (enable_hbTimer)")
+    parser.add_argument("--table-size", action="append", default=[], metavar="NAME=N",
+                        help="set table_sizes.NAME, e.g. pdrLookup=100000 (repeatable)")
     args = parser.parse_args()
 
     with open(args.src) as f:
@@ -69,6 +72,12 @@ def main() -> None:
         config["urr_poll_interval"] = args.urr_poll_interval
     if args.heartbeats:
         config["enable_hbTimer"] = True
+    sizes = config.setdefault("table_sizes", {})
+    for item in args.table_size:
+        name, _, size = item.partition("=")
+        if name not in sizes or not size.isdigit():
+            parser.error(f"--table-size {item}: expected one of {', '.join(sizes)}=N")
+        sizes[name] = int(size)
 
     with open(args.out, "w") as f:
         json.dump(config, f, indent=4)
