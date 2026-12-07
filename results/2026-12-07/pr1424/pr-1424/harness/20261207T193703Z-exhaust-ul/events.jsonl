@@ -1,0 +1,26 @@
+{"t": 0.016, "event": "pfcp", "dir": "tx", "type": 5, "seq": 1, "summary": "PFCPAssociationSetupRequest", "hex": "2005001500000100003c0005008069901100600004eec1895f"}
+{"t": 0.02, "event": "pfcp", "dir": "rx", "type": 6, "seq": 1, "summary": "PFCPAssociationSetupResponse", "hex": "2006003500000100003c000500ac110002001300010100600004eec1895f002b0004100000000074000f61c612000108696e7465726e657400"}
+{"t": 0.021, "event": "step", "step": 1, "action": "establish", "arg": "ue1"}
+{"t": 0.036, "event": "pfcp", "dir": "tx", "type": 50, "seq": 2, "summary": "PFCPSessionEstablishmentRequest", "hex": "2132013a000000000000000000000200003c000500806990110039000d020000000000001000806990110001004a003800020001001d0004000000640002001b0014000100001500090100001001c6120001005d00050210000001005f000100006c000400000001006d000400000001005100040000000100010038003800020002001d0004000000640002000e0014000101005d00050610000001006c000400000002006d000400000001005100040000000100030016006c000400000001002c00010200040005002a00010100030024006c000400000002002c00010200040013002a0001000054000a0100000020000b01018100070020006d0004000000010019000100001a000a00000f424000000f4240007c000109000600200051000400000001003e00010200250002000100490009010000000001c9c380"}
+{"t": 0.137, "event": "pfcp", "dir": "rx", "type": 51, "seq": 2, "summary": "PFCPSessionEstablishmentResponse", "hex": "2133002b000000000000100000000200003c000500ac11000200130001010039000d02bb801eec287a22abac110002"}
+{"t": 0.137, "event": "check", "step": 1, "kind": "establish ue1 cause", "ok": true, "detail": "cause 1, expected 1"}
+{"t": 0.138, "event": "step", "step": 2, "action": "start", "arg": "ul"}
+{"t": 0.155, "event": "step", "step": 3, "action": "measure", "arg": {"window": "1s"}}
+{"t": 1.483, "event": "measure", "step": 3, "window": 1.046, "streams": {"ul": {"tx_pps": 12251.0, "rx_pps": 12251.0, "tx_bps": 98399987, "rx_bps": 94871701, "delivered": 1.0}}, "gates": {"appQERLookup": {"1": 0.0, "2": 9912.9, "3": 0.0, "4": 0.0, "5": 0.0, "6": 0.0, "7": 0.0}, "sessionQERLookup": {"1": 0.0, "2": 0.0, "3": 0.0, "4": 9999.9, "5": 0.0, "6": 0.0, "7": 0.0}}}
+{"t": 1.484, "event": "step", "step": 4, "action": "expect", "arg": {"delivered": {"stream": "ul", "min": 0.99}}}
+{"t": 1.484, "event": "check", "step": 4, "kind": "delivered ul", "ok": true, "detail": "1.0 in [0.99, ]"}
+{"t": 1.485, "event": "step", "step": 5, "action": "wait_report", "arg": {"session": "ue1", "urr": 1, "trigger": "volqu", "timeout": "10s", "volume_min": "30MB", "volume_max": "55MB"}}
+{"t": 5.019, "event": "pfcp", "dir": "rx", "type": 1, "seq": 1, "summary": "PFCPHeartbeatRequest", "hex": "2001000c0000010000600004eec1895f"}
+{"t": 5.022, "event": "pfcp", "dir": "tx", "type": 2, "seq": 1, "summary": "PFCPHeartbeatResponse", "hex": "2002000c0000010000600004eec1895f"}
+{"t": 10.018, "event": "pfcp", "dir": "rx", "type": 1, "seq": 2, "summary": "PFCPHeartbeatRequest", "hex": "2001000c0000020000600004eec1895f"}
+{"t": 10.021, "event": "pfcp", "dir": "tx", "type": 2, "seq": 2, "summary": "PFCPHeartbeatResponse", "hex": "2002000c0000020000600004eec1895f"}
+{"t": 11.485, "event": "check", "step": 5, "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}", "ok": false, "detail": "none within 10s"}
+{"t": 11.486, "event": "aborted", "reason": "step 5: no report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}"}
+{"t": 11.513, "event": "pfcp", "dir": "tx", "type": 54, "seq": 3, "summary": "PFCPSessionDeletionRequest", "hex": "2136000cbb801eec287a22ab00000300"}
+{"t": 12.514, "event": "pfcp", "dir": "retx", "type": 54, "seq": 3, "summary": "PFCPSessionDeletionRequest", "hex": "2136000cbb801eec287a22ab00000300"}
+{"t": 13.515, "event": "pfcp", "dir": "retx", "type": 54, "seq": 3, "summary": "PFCPSessionDeletionRequest", "hex": "2136000cbb801eec287a22ab00000300"}
+{"t": 13.653, "event": "pfcp", "dir": "rx", "type": 55, "seq": 3, "summary": "PFCPSessionDeletionResponse", "hex": "213700580000000000001000000003000013000101004f004300510004000000010068000400000000003f00020008004b0004eec1895f004c0004eec1896c0042001907000000000000000000000000000000000000000000000000"}
+{"t": 13.657, "event": "pfcp", "dir": "rx", "type": 55, "seq": 3, "summary": "PFCPSessionDeletionResponse", "hex": "213700580000000000001000000003000013000101004f004300510004000000010068000400000000003f00020008004b0004eec1895f004c0004eec1896c0042001907000000000000000000000000000000000000000000000000"}
+{"t": 13.66, "event": "pfcp", "dir": "rx", "type": 55, "seq": 3, "summary": "PFCPSessionDeletionResponse", "hex": "213700580000000000001000000003000013000101004f004300510004000000010068000400000000003f00020008004b0004eec1895f004c0004eec1896c0042001907000000000000000000000000000000000000000000000000"}
+{"t": 13.663, "event": "pfcp", "dir": "tx", "type": 9, "seq": 4, "summary": "PFCPAssociationReleaseRequest", "hex": "2009000d00000400003c00050080699011"}
+{"t": 13.665, "event": "pfcp", "dir": "rx", "type": 10, "seq": 4, "summary": "PFCPAssociationReleaseResponse", "hex": "200a001a0000040000600004eec1895f003c000500ac1100020013000101"}

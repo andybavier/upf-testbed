@@ -1,0 +1,106 @@
+{
+  "scenario": "tmp-exhaust-ul-5s",
+  "passed": false,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.9972 in [0.99, ]"
+    },
+    {
+      "step": 5,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 7.2s: seqn 0, triggers ['VOLQU'], volume 68076050"
+    },
+    {
+      "step": 5,
+      "kind": "report volume",
+      "ok": true,
+      "detail": "68076050 in [30000000, 85000000]"
+    },
+    {
+      "step": 8,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 8,
+      "kind": "appQERLookup gate 7",
+      "ok": false,
+      "detail": "8905.8 pps in [9000 pps, ]"
+    },
+    {
+      "step": 9,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 12,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.9996 in [0.99, ]"
+    },
+    {
+      "step": 14,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 9139.21281805,
+      "source": "report",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 68076050,
+      "uplink": 68076050,
+      "downlink": 0,
+      "cause_sent": 1
+    },
+    {
+      "received": 9152.89741338,
+      "source": "deletion",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 33556850,
+      "uplink": 33556850,
+      "downlink": 0,
+      "cause_sent": null
+    },
+    {
+      "received": 9152.89741338,
+      "source": "deletion",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 2,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 0,
+      "uplink": 0,
+      "downlink": 0,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 4
+}

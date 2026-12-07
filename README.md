@@ -35,7 +35,9 @@ hardware, and an 80,000-flow read showed its gRPC limit change is needed
 `pfcpiface` itself is tested with a PFCP harness that plays the control
 plane and checks what the UPF reports and does to traffic
 ([docs/harness.md](docs/harness.md)); its first scenarios cover
-[omec-project/upf#1424]'s volume quota.
+[omec-project/upf#1424]'s volume quota, which passed them on hardware on
+2026-12-07, except that uplink usage isn't read at a 1 s poll
+([details](docs/phase3.md#2026-12-07-1424-on-hardware)).
 See [docs/plan.md](docs/plan.md).
 
 ## Layout

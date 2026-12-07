@@ -1,0 +1,43 @@
+++ pwd
++ TEST_DIR=/var/lib/upf-testbed/src/upf/ptf
++ getopts t: flag
++ case "${flag}" in
++ testdir=tests/linerate
++ getopts t: flag
++ testName=baseline
++ runName=ptf-31512
++ source .env
+++ TESTER_DOCKER_IMG=bess-upf-ptf
+++ UPF_ADDR=128.105.144.19:10514
+++ TREX_ADDR=172.17.0.1
++ echo '*** Starting tests in container (ptf-31512)...'
+*** Starting tests in container (ptf-31512)...
+++ test -t 0
+++ echo -t
++ it=-t
++ docker run --name ptf-31512 -t --privileged -v /var/lib/upf-testbed/src/upf/ptf:/upf-tests/ -v /var/lib/upf-testbed/src/upf/ptf/log:/tmp bess-upf-ptf python3 -u /upf-tests/lib/ptf_runner.py --ptf-dir /upf-tests/tests/linerate --trex-address 172.17.0.1 --bess-address 128.105.144.19:10514 --trex-config /upf-tests/config/trex-cfg-for-ptf.yaml --xunit --xunit-dir /tmp/ptf-logs baseline
+2026-12-07 19:19:03,692 INFO Starting TRex daemon client...
+2026-12-07 19:19:03,693 INFO Pushing TRex config /upf-tests/config/trex-cfg-for-ptf.yaml to the server
+2026-12-07 19:19:15,764 INFO Running linerate test(s)...
+Device "ptfdummy" does not exist.
+net.ipv6.conf.ptfdummy.disable_ipv6 = 1
+2026-12-07 19:19:15,797 INFO Executing PTF command: ptf --test-dir /upf-tests/tests/linerate --pypath /upf-tests/lib -i 296@ptfdummy --test-params=bess_upf_addr='128.105.144.19:10514';trex_server_addr='172.17.0.1' --xunit --xunit-dir /tmp/ptf-logs baseline
+Using packet manipulation module: ptf.packet_scapy
+
+Running tests...
+----------------------------------------------------------------------
+  baseline.DownlinkPerformanceBaselineTest ... Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 10.223464965820312
+Tearing down STLClient...
+Closing gRPC channel...
+ok (134.785s)
+
+----------------------------------------------------------------------
+Ran 1 test in 134.785s
+
+OK
+
+Generating XML reports...
+Generated XML report: /tmp/ptf-logs/TEST-baseline.DownlinkPerformanceBaselineTest.xml

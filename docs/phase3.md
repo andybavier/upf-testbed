@@ -379,6 +379,78 @@ downlink mean was 5.9 µs and the flows' p90 14 µs (latency) and 8 µs
 (jitter), so a p90 from so few packets runs high. Installing the 80,000
 flows took most of each run's 14 minutes.
 
+## 2026-12-07: #1424 on hardware
+
+[omec-project/upf#1424], URR volume quotas enforced at QER gates, at its head
+`58bda4a0a`, on the same experiment, after #1448's runs. The maintainers
+asked for it to be tested on native BESS. It was the PFCP harness's first run
+on hardware ([harness.md](harness.md)). Raw results are under
+`results/2026-12-07/pr1424/`.
+
+### The datapath: gate 7, and PTF
+
+`up4.bess` loaded with the PR's new gate: output gate 7 of `appQERLookup`
+goes to `appQERQuotaDrop`, and of `sessionQERLookup` to
+`sessionQERQuotaDrop`, each with BESS's Track hook.
+
+On a UPF started without usage reporting, unary passed 5/5 and linerate 6/6
+(`pr-1424`). `baseline`'s p99.9 then rose run by run on that UPF: 90, 400,
+1,000 and 1,000 µs in the linerate run and three `baseline` runs after it
+(`pr-1424-baseline`); its p50 and p99 stayed at 30 and 50 µs. That is #1392's
+slowdown, not the PR's: #1424 is based on `d7652e834`, five commits behind
+`main` and before #1442, which stops it (`main` at that point went 60, 400,
+600 µs on 2026-12-03). A rebase onto `main` would show #1424's own numbers.
+
+### Quota scenarios
+
+With `upf.sh start --usage-reporting --urr-poll-interval 1s --heartbeats`,
+streams of 10k pps of 1000-byte frames (about 10 MB/s):
+
+| Scenario | Result |
+|---|---|
+| `smoke/pfcp` | Passed: every message accepted over the published PFCP port, TIMQU refused with cause 73, heartbeats answered |
+| `quota/exhaust-regrant` | Passed. VOLQU 3.0 s after the traffic started, at 30,098,636 bytes for a 30 MB quota; then all 10k pps went to `appQERLookup` gate 7 and none were delivered. An Update URR of 30 MB reopened it within 1.5 s; the next VOLQU carried 39.3 MB (the new quota and what was counted since the last report), and the traffic stopped again |
+| `quota/zero-quota` | Its checks passed: a zero quota at establishment sent all traffic to gate 7 from the start, and a 1 GB grant let it through. It was marked failed only because the harness counted a missing optional report as a failure, since fixed |
+| `quota/rating-groups` | Passed. Two rating groups by application port, 5k pps each: after group 1's VOLQU, it was dropped at gate 7 (5,000 pps) while group 2 was delivered in full, with no report for group 2 |
+| `quota/no-volqu` | Passed: a quota without VOLQU stopped the traffic at gate 7 with no report |
+| `quota/remove-urr` | Passed: removing the exhausted URR (and it from the PDRs) returned its final usage with TERMR in the modification response and reopened the gate |
+| `quota/refused-report` | Passed: a VOLQU report refused with cause 64 came again at the next poll (seqn 1); the traffic stayed stopped |
+| `marking/remark` | Passed: after a modification gave both PDRs a second QER and moved the session QER, uplink and downlink were still delivered in full; a quota then stopped both |
+| `quota/exhaust-ul` | Failed at a 1 s poll: see below. At the default 5 s poll (`pr-1424-poll5s`, as now committed) it passed: VOLQU at 74.6 MB for a 30 MB quota, a poll's worth over, then gate 7, and a grant reopened it |
+
+### Uplink usage isn't read at a 1 s poll
+
+At `urr_poll_interval` 1s no uplink VOLQU came: uplink traffic ran on past its
+quota, and its deletion report counted 0 bytes. `pfcpiface` gives a poll's
+FlowMeasure reads 4/5 of the interval (`usage_monitor.go:171`), 800 ms here.
+Every read of `postULQosFlowMeasure` missed that deadline from the UPF's
+start, idle or not (682 `DeadlineExceeded` in 12 minutes), and
+`postDLQosFlowMeasure` missed it 31 times, so uplink usage was never counted
+and downlink only mostly. Each read clears a table of `conf/upf.jsonc`'s
+200,000 entries. With the default 5 s poll (a 4 s deadline), no read failed
+outside the pauses below, and `exhaust-ul` stopped uplink at gate 7 and
+reopened it on a grant. The 1 s poll's `pfcpiface` log was lost with its
+container on the restart; the counts were taken before it.
+
+The PR accepts any interval of at least 1s. When a read misses, its usage
+isn't counted, so a short interval on a large table lets traffic run past a
+quota with only warnings in the log.
+
+### A gate write that doesn't finish
+
+`quota/stall-recovery`, at the default 5 s poll, with
+`scripts/stall-bess.sh 21 44` on the upf node pausing the `bess` container
+for 10 s around each of two modifications. The grant's datapath write timed
+out (`appQERLookup add did not complete`); the next poll, still paused, logged
+"the datapath did not take the quota gates of session …; they are written
+again at the next poll"; the first poll after the pause wrote the gate (`quota
+gates of session … changed`), and the traffic was delivered. The zero quota's
+write went the same way, and the traffic then stopped at gate 7. The
+modifications were answered as accepted after about 1 s, as the PR describes.
+Four earlier attempts, whose pauses came after the scenario had finished, are
+not kept; the harness's log on the node arrives only at the end, and polling
+it over ssh was too slow.
+
 ## Upstream fixes
 
 In dependency order, with their state on 2026-12-07:
@@ -419,13 +491,13 @@ counters, driven by YAML scenarios under [`scenarios/`](../scenarios); see
 [harness.md](harness.md). It was written to test omec-project/upf#1424's URR
 volume quota, which the maintainers asked us to check on native BESS, and
 was tested on a laptop against that PR's `pfcpiface` with `pkg/fake_bess`,
-PFCP only. Its first hardware run is next.
+PFCP only, then ran on hardware on 2026-12-07
+([below](#2026-12-07-1424-on-hardware)).
 
 ## Next
 
-- Run the #1424 scenarios on hardware ([harness.md](harness.md#testing-1424))
-  and report on the PR, with a PTF unary and linerate A-B-A against `main`
-  for the datapath side.
+- Report the #1424 results on the PR, including the 1 s poll's missed reads
+  and the suggestion to rebase onto `main`.
 - Propose limits on [omec-project/upf#1448] from the healthy runs, once the
   maintainers answer its questions.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
@@ -436,4 +508,5 @@ PFCP only. Its first hardware run is next.
 [omec-project/upf#1448]: https://github.com/omec-project/upf/pull/1448
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
 [omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
+[omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424
 [omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443

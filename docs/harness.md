@@ -163,24 +163,35 @@ use up a 30 MB quota in about 3 s.
 | Scenario | Shows |
 |---|---|
 | `quota/exhaust-regrant.yaml` | downlink stops at the application QER's gate 7 when the quota runs out, with a VOLQU report of at least the quota and at most a poll's worth over; an Update URR with the same quota reopens it, and it stops again |
-| `quota/exhaust-ul.yaml` | the same for uplink |
+| `quota/exhaust-ul.yaml` | the same for uplink, at the default 5 s poll |
 | `quota/zero-quota.yaml` | a zero quota stops the traffic from establishment; a later quota starts it |
 | `quota/rating-groups.yaml` | two rating groups, by application port, each with its own QER and URR: only the one whose quota ran out stops |
 | `quota/no-volqu.yaml` | a quota without VOLQU stops the traffic without a report |
 | `quota/remove-urr.yaml` | removing an exhausted URR reopens its gate, at the latest at the next poll |
 | `quota/refused-report.yaml` | a refused VOLQU report comes again; the traffic stays stopped |
 | `marking/remark.yaml` | a modification that moves the session QER keeps traffic flowing in both directions, and a quota still stops it; with usage reporting off, only its first two checks apply |
+| `quota/stall-recovery.yaml` | a gate write that doesn't finish is written again at a later poll, for a grant that reopens the gate and a zero quota that closes it; needs the default 5 s poll and BESS paused (below) |
 
-Not automated yet: the failure recovery Copilot's review asked about, a gate
-write that doesn't finish. Pause BESS on the upf node while a gate is due to
-change, then check that the next poll writes it:
+`stall-recovery` needs BESS paused around two of its modifications. Start
+the pauses on the upf node first; `stall-bess.sh` waits for the session's
+establishment and times them from it, so no clock has to agree across nodes:
 
 ```bash
-sudo docker pause bess; sleep 3; sudo docker unpause bess
+sudo /local/repository/scripts/stall-bess.sh 21 44
 ```
 
-Run it during `exhaust-regrant`'s first wait for a report (the closing write)
-and again right after its `modify` (the reopening write), and check the next
-`measure` and the UPF's log (`docker logs bess-pfcp`) for the rewrite.
+Then run the scenario from the trex node, and check `docker logs bess-pfcp`
+for "the datapath did not take the quota gates" followed by "quota gates of
+session … changed". Don't drive the pauses from the harness's console
+output: on the trex node it arrives only when the run ends. `events.jsonl`
+is written as it goes.
+
+**Keep the 1 s poll for downlink only.** At `urr_poll_interval` 1s, the
+reads of `postULQosFlowMeasure` miss `pfcpiface`'s deadline of 4/5 of the
+interval on every poll with the example config's 200,000-entry tables, so
+uplink usage is never counted. `exhaust-ul` is timed for the default 5 s
+poll instead, and `stall-recovery` needs it too: run them on a UPF started
+without `--urr-poll-interval`. See
+[phase3.md](phase3.md#2026-12-07-1424-on-hardware) for the 2026-12-07 results.
 
 [omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424

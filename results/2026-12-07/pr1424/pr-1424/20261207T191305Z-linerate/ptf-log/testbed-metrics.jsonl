@@ -1,0 +1,19 @@
+{"test": "baseline.DownlinkPerformanceBaselineTest", "kind": "latency", "pg_id": 0, "jitter": 11, "average": 29.0, "total_max": 2153, "total_min": 13, "last_max": 53, "histogram": {"10": 255554, "100": 98, "1000": 344, "20": 286793, "200": 85, "2000": 19, "30": 369387, "300": 83, "40": 85664, "400": 66, "50": 1538, "500": 64, "60": 38, "600": 62, "70": 18, "700": 62, "80": 8, "800": 63, "90": 10, "900": 44}, "dropped": 0, "out_of_order": 0, "duplicate": 0, "seq_too_high": 0, "seq_too_low": 0, "percentile_50": 30.0, "percentile_75": 40.0, "percentile_90": 40.0, "percentile_99": 50.0, "percentile_99_9": 90.01000000163913, "percentile_99_99": 2000.0, "percentile_99_999": 3000.0}
+{"test": "baseline.DownlinkPerformanceBaselineTest", "kind": "flow", "pg_id": 0, "tx_packets": 1000000, "rx_packets": 1000000, "tx_bytes": 64000000, "rx_bytes": 100000000}
+{"test": "mbr.DlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 2582, "rx_packets": 2582, "tx_bytes": 3625128, "rx_bytes": 3718080}
+{"test": "mbr.DlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 12914, "rx_packets": 12914, "tx_bytes": 18131256, "rx_bytes": 18596160}
+{"test": "mbr.DlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 25802, "rx_packets": 25802, "tx_bytes": 36226008, "rx_bytes": 37154880}
+{"test": "mbr.DlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 51639, "rx_packets": 51639, "tx_bytes": 72501156, "rx_bytes": 74360160}
+{"test": "mbr.DlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 5224, "rx_packets": 2627, "tx_bytes": 7334496, "rx_bytes": 3782880}
+{"test": "mbr.DlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 26116, "rx_packets": 13139, "tx_bytes": 36666864, "rx_bytes": 18920160}
+{"test": "mbr.DlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 52196, "rx_packets": 26262, "tx_bytes": 73283184, "rx_bytes": 37817280}
+{"test": "mbr.DlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 104428, "rx_packets": 52543, "tx_bytes": 146616912, "rx_bytes": 75661920}
+{"test": "mbr.UlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 2582, "rx_packets": 2582, "tx_bytes": 3718080, "rx_bytes": 3625128}
+{"test": "mbr.UlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 12902, "rx_packets": 12902, "tx_bytes": 18578880, "rx_bytes": 18114408}
+{"test": "mbr.UlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 25821, "rx_packets": 25821, "tx_bytes": 37182240, "rx_bytes": 36252684}
+{"test": "mbr.UlAppMbrConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 51607, "rx_packets": 51607, "tx_bytes": 74314080, "rx_bytes": 72456228}
+{"test": "mbr.UlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 5215, "rx_packets": 2623, "tx_bytes": 7509600, "rx_bytes": 3682692}
+{"test": "mbr.UlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 26091, "rx_packets": 13126, "tx_bytes": 37571040, "rx_bytes": 18428904}
+{"test": "mbr.UlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 52164, "rx_packets": 26244, "tx_bytes": 75116160, "rx_bytes": 36846576}
+{"test": "mbr.UlAppMbrNonConformingTest", "kind": "flow", "pg_id": 0, "tx_packets": 104363, "rx_packets": 52506, "tx_bytes": 150282720, "rx_bytes": 73718424}
+{"test": "qos_metrics.PerFlowQosMetricsTest", "kind": "flow", "pg_id": 0, "tx_packets": 1000001, "rx_packets": 1000001, "tx_bytes": 68000068, "rx_bytes": 104000104}
