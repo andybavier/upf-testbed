@@ -89,16 +89,20 @@ upf_ip="$(python3 "$TESTBED_DIR/scripts/manifest.py" ip upf)"
 
 log "Running ${#SCENARIOS[@]} scenario(s) against $upf_ip; results in $OUT"
 # Host networking: the UPF answers PFCP to this host's address and port 8805,
-# and TRex's API listens on 127.0.0.1.
+# and TRex's API listens on 127.0.0.1. Only the harness package goes on the
+# import path, and -P keeps the working directory off it: the repository's
+# root holds profile.py, the CloudLab profile, which would shadow the standard
+# library's profile module that TRex's client imports through cProfile.
 status=0
 docker run --rm --network host \
 	-v "$TESTBED_DIR:/testbed:ro" \
+	-v "$TESTBED_DIR/harness:/harness-lib/harness:ro" \
 	-v "$SRC/ptf/lib:/upf-ptf-lib:ro" \
 	-v "$PORTS_ENV:/ports.env:ro" \
 	-v "$OUT:/out" \
 	-w /testbed \
 	bess-upf-ptf \
-	sh -ec 'PYTHONPATH="/testbed:/upf-ptf-lib:${PYTHONPATH}" exec python3 -m harness "$@"' harness \
+	sh -ec 'PYTHONPATH="/harness-lib:/upf-ptf-lib:${PYTHONPATH}" exec python3 -P -m harness "$@"' harness \
 	run --upf-ip "$upf_ip" --ports-env /ports.env --out /out "${HARNESS_OPTS[@]}" "${SCENARIOS[@]}" ||
 	status=$?
 log "Results are in $OUT"
