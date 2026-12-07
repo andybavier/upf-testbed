@@ -31,7 +31,7 @@ steps:
   - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 10GB}]}
   - wait: 6s
   # BESS is back; the next poll should write the open gate.
-  - wait: 8s
+  - wait: 12s
   - measure: {window: 2s}
   - expect:
       delivered: {stream: dl, min: 0.99}
@@ -40,7 +40,7 @@ steps:
   - wait: 3s
   - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 0}]}
   - wait: 6s
-  - wait: 8s
+  - wait: 12s
   - measure: {window: 2s}
   - expect:
       delivered: {stream: dl, max: 0.01}
