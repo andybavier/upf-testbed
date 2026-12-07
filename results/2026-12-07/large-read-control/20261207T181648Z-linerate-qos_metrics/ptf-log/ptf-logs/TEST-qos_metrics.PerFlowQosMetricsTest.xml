@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="qos_metrics.PerFlowQosMetricsTest" tests="1" file="qos_metrics.py" time="842.812" timestamp="2026-12-07T18:32:37" failures="0" errors="1" skipped="0">
+	<testcase classname="qos_metrics.PerFlowQosMetricsTest" name="runTest" time="842.812" timestamp="2026-12-07T18:32:37" file="upf-tests/tests/linerate/qos_metrics.py" line="66">
+		<error type="_InactiveRpcError" message="&lt;_InactiveRpcError of RPC that terminated with:&#10;&#9;status = StatusCode.RESOURCE_EXHAUSTED&#10;&#9;details = &quot;Stream removed (CLIENT: Received message larger than max (4358194 vs. 4194304))&quot;&#10;&#9;debug_error_string = &quot;RESOURCE_EXHAUSTED:Stream removed (CLIENT: Received message larger than max (4358194 vs. 4194304))&quot;&#10;&gt;"><![CDATA[Traceback (most recent call last):
+  File [35m"/upf-tests/lib/grpc_test.py"[0m, line [35m747[0m, in [35mhandle[0m
+    return f(*args, **kwargs)
+  File [35m"/upf-tests/tests/linerate/qos_metrics.py"[0m, line [35m150[0m, in [35mrunTest[0m
+    stats = self.getSessionStats(q=QUANTILES, quiet=True)
+  File [35m"/upf-tests/lib/grpc_test.py"[0m, line [35m161[0m, in [35mgetSessionStats[0m
+    qosStatsInResp = self._readFlowMeasurement(
+        module="preQosFlowMeasure",
+    ...<2 lines>...
+        flag=flag,
+    )
+  File [35m"/upf-tests/lib/grpc_test.py"[0m, line [35m103[0m, in [35m_readFlowMeasurement[0m
+    response = self.sendModuleCommand(
+        bess_msg.CommandRequest(
+    ...<3 lines>...
+        )
+    )
+  File [35m"/upf-tests/lib/grpc_test.py"[0m, line [35m72[0m, in [35msendModuleCommand[0m
+    response = self.bess_client.ModuleCommand(
+        request,
+        timeout=timeout,
+    )
+  File [35m"/opt/ptf-venv/lib/python3.14/site-packages/grpc/_channel.py"[0m, line [35m1168[0m, in [35m__call__[0m
+    return _end_unary_response_blocking(state, call, False, None)
+  File [35m"/opt/ptf-venv/lib/python3.14/site-packages/grpc/_channel.py"[0m, line [35m999[0m, in [35m_end_unary_response_blocking[0m
+    [1;31mraise _InactiveRpcError(state)[0m  # pytype: disable=not-instantiable
+    [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;35mgrpc._channel._InactiveRpcError[0m: [35m<_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.RESOURCE_EXHAUSTED
+	details = "Stream removed (CLIENT: Received message larger than max (4358194 vs. 4194304))"
+	debug_error_string = "RESOURCE_EXHAUSTED:Stream removed (CLIENT: Received message larger than max (4358194 vs. 4194304))"
+>[0m
+]]></error>
+		<system-out><![CDATA[Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 10.187957048416138
+]]></system-out>
+	</testcase>
+</testsuite>

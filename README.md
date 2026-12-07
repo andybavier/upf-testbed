@@ -29,6 +29,9 @@ thresholds set from how much those runs varied.
 On 2026-12-03, [omec-project/upf#1442] ran without restarts and, in an A-B-A
 comparison against `main`, stopped #1392's run-over-run slowdown
 ([details](docs/phase3.md#2026-12-03-1442-on-hardware)).
+On 2026-12-07, [omec-project/upf#1448]'s `qos_metrics` checks passed on
+hardware, and an 80,000-flow read showed its gRPC limit change is needed
+([details](docs/phase3.md#2026-12-07-1448-on-hardware)).
 `pfcpiface` itself is tested with a PFCP harness that plays the control
 plane and checks what the UPF reports and does to traffic
 ([docs/harness.md](docs/harness.md)); its first scenarios cover
@@ -65,4 +68,5 @@ See [docs/plan.md](docs/plan.md).
 [omec-project/upf#1292]: https://github.com/omec-project/upf/issues/1292
 [omec-project/upf#1392]: https://github.com/omec-project/upf/issues/1392
 [omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
+[omec-project/upf#1448]: https://github.com/omec-project/upf/pull/1448
 [omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424

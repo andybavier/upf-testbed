@@ -1,0 +1,44 @@
+++ pwd
++ TEST_DIR=/var/lib/upf-testbed/src/upf/ptf
++ getopts t: flag
++ case "${flag}" in
++ testdir=tests/linerate
++ getopts t: flag
++ testName=qos_metrics
++ runName=ptf-16431
++ source .env
+++ TESTER_DOCKER_IMG=bess-upf-ptf
+++ UPF_ADDR=128.105.144.19:10514
+++ TREX_ADDR=172.17.0.1
++ echo '*** Starting tests in container (ptf-16431)...'
+*** Starting tests in container (ptf-16431)...
+++ test -t 0
+++ echo -t
++ it=-t
++ docker run --name ptf-16431 -t --privileged -v /var/lib/upf-testbed/src/upf/ptf:/upf-tests/ -v /var/lib/upf-testbed/src/upf/ptf/log:/tmp bess-upf-ptf python3 -u /upf-tests/lib/ptf_runner.py --ptf-dir /upf-tests/tests/linerate --trex-address 172.17.0.1 --bess-address 128.105.144.19:10514 --trex-config /upf-tests/config/trex-cfg-for-ptf.yaml --xunit --xunit-dir /tmp/ptf-logs qos_metrics
+2026-12-07 18:33:17,156 INFO Starting TRex daemon client...
+2026-12-07 18:33:17,156 INFO Pushing TRex config /upf-tests/config/trex-cfg-for-ptf.yaml to the server
+2026-12-07 18:33:29,225 INFO Running linerate test(s)...
+Device "ptfdummy" does not exist.
+net.ipv6.conf.ptfdummy.disable_ipv6 = 1
+2026-12-07 18:33:29,260 INFO Executing PTF command: ptf --test-dir /upf-tests/tests/linerate --pypath /upf-tests/lib -i 296@ptfdummy --test-params=bess_upf_addr='128.105.144.19:10514';trex_server_addr='172.17.0.1' --xunit --xunit-dir /tmp/ptf-logs qos_metrics
+Using packet manipulation module: ptf.packet_scapy
+
+Running tests...
+----------------------------------------------------------------------
+  qos_metrics.PerFlowQosMetricsTest ... Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 10.171302556991577
+QOS-METRICS {"preQos": {"flows": 80000, "latency": {"packets": 1000001, "slow_packets": 1, "slow_share": 9.99999000001e-07, "mean_us": 1.456274543725456, "flows_p90_us": 5.0, "max_flow_p90_us": 100.0, "counted_flows": 80000, "quantile_flows": 80000}, "jitter": {"packets": 1000001, "slow_packets": 2, "slow_share": 1.999998000002e-06, "mean_us": 0.08651491348508651, "flows_p90_us": 4.0, "max_flow_p90_us": 100.0, "counted_flows": 80000, "quantile_flows": 80000}}, "postDlQos": {"flows": 80000, "latency": {"packets": 1000001, "slow_packets": 69, "slow_share": 6.8999931000069e-05, "mean_us": 5.906831093168907, "flows_p90_us": 14.0, "max_flow_p90_us": 100.0, "counted_flows": 80000, "quantile_flows": 80000}, "jitter": {"packets": 1000001, "slow_packets": 127, "slow_share": 0.000126999873000127, "mean_us": 1.1006788993211007, "flows_p90_us": 8.0, "max_flow_p90_us": 100.0, "counted_flows": 80000, "quantile_flows": 80000}}}
+Tearing down STLClient...
+Closing gRPC channel...
+ok (857.847s)
+
+----------------------------------------------------------------------
+Ran 1 test in 857.848s
+
+OK
+
+Generating XML reports...
+Generated XML report: /tmp/ptf-logs/TEST-qos_metrics.PerFlowQosMetricsTest.xml

@@ -333,21 +333,67 @@ of packets were at or above 100 µs, against the branch's provisional limit of
 closed there's no degraded UPF to calibrate against, so limits would come
 from these healthy runs plus headroom.
 
+## 2026-12-07: #1448 on hardware
+
+[omec-project/upf#1448], the PR for #1443, at its head `e3f29c4ab`, on a new
+experiment (trex `c220g5-120107`, upf `c220g5-120109`, Wisconsin). Raw
+results are under `results/2026-12-07/`.
+
+### Unary and linerate on one UPF
+
+The UPF was started once. Unary passed 5/5, then linerate passed 6/6 three
+times with no restart (`pr1448`). `baseline`'s p99.9 was 60 µs in every run,
+the same as #1442's runs on 2026-12-03 (`compare.py` shows no change).
+
+`qos_metrics` passed with all of the PR's checks. Post-QoS downlink, out of
+1,000,001 packets per run:
+
+| Run | Latency ≥ 100 µs | Jitter ≥ 100 µs | Mean latency | 99th-percentile flow's p90, latency / jitter |
+|---|---|---|---|---|
+| 1 | 197 (0.020%) | 387 (0.039%) | 4.2 µs | 6 / 2 µs |
+| 2 | 244 (0.024%) | 485 (0.049%) | 4.8 µs | 7 / 2 µs |
+| 3 | 99 (0.010%) | 196 (0.020%) | 5.3 µs | 7 / 2 µs |
+
+Every flow had a sample count and a p90 (10,000 of 10,000), and each
+histogram counted exactly the 1,000,001 packets TRex received. Run 2's jitter
+share, 0.049%, is the highest seen so far on a healthy UPF, against a
+placeholder limit of 0.1%.
+
+### A read over gRPC's 4 MiB default
+
+`qos_metrics` alone with 80,000 flows (`patches/qos-metrics-80k-flows.diff`,
+which lifts its latency limits), on a UPF started with
+`upf.sh start --table-size pdrLookup=100000`, restarted before each run:
+
+| Label | PTF at | Result |
+|---|---|---|
+| `large-read-control` | `4448b38ff`: the BESS change, without the receive-limit commit | Error: `RESOURCE_EXHAUSTED`, "Received message larger than max (4358194 vs. 4194304)" |
+| `large-read-head` | `e3f29c4ab`: the PR's head, with the 64 MiB limit | Passed: 80,000 of 80,000 flows with counts and a p90, 1,000,001 samples in each histogram |
+
+So with the histogram counts, a read of 80,000 flows is 4.36 MB, about 54
+bytes a flow: smaller than the 74 bytes estimated beforehand, since the real
+values encode shorter, but over the limit. In the control, BESS had already
+cleared the table it sent, so that interval's counts were lost, as #1448
+describes. With 80,000 flows each gets about 12 packets; the post-QoS
+downlink mean was 5.9 µs and the flows' p90 14 µs (latency) and 8 µs
+(jitter), so a p90 from so few packets runs high. Installing the 80,000
+flows took most of each run's 14 minutes.
+
 ## Upstream fixes
 
-In dependency order, with their state on 2026-12-03:
+In dependency order, with their state on 2026-12-07:
 
 1. **BESS `FlowMeasure` followers** read the retired table after a flip with
    no traffic: done, omec-project/upf#1402.
 2. **PTF `getSessionStats()`** flips, then reads and clears the retired table:
-   [omec-project/upf#1442].
+   [omec-project/upf#1442], merged 2026-12-04.
 3. **`qos_metrics`** reads after the traffic and checks things that can fail:
-   [omec-project/upf#1443], with a branch ready (`qos-metrics-checks`). Its
-   limits are still to be agreed.
+   [omec-project/upf#1448], for [omec-project/upf#1443]. Tested on hardware
+   2026-12-07; its limits are still to be agreed.
 4. **PFCP agent** describes its collector without reading the stats, so
-   startup doesn't flip: [omec-project/upf#1442].
-5. **BESS `FlowMeasure` read** returns the whole histogram: commit
-   `0248454df` on `qos-metrics-checks`, to go with 3.
+   startup doesn't flip: [omec-project/upf#1442], merged.
+5. **BESS `FlowMeasure` read** returns the whole histogram, and the agent and
+   PTF accept reads over 4 MiB: in [omec-project/upf#1448], with 3.
 
 ## Known issues
 
@@ -380,22 +426,8 @@ PFCP only. Its first hardware run is next.
 - Run the #1424 scenarios on hardware ([harness.md](harness.md#testing-1424))
   and report on the PR, with a PTF unary and linerate A-B-A against `main`
   for the datapath side.
-- Test [omec-project/upf#1448] (the #1443 checks) on hardware, planned for
-  2026-12-07, and report on the PR:
-  - Unary, then linerate three times on one UPF, at the PR's head. Its
-    `qos_metrics` should pass, with `counted_flows` and `quantile_flows` at
-    10,000 in the `QOS-METRICS` line.
-  - A FlowMeasure read over gRPC's 4 MiB default. With the histogram counts a
-    flow takes about 74 bytes, so 80,000 flows make a read of about 5.9 MB;
-    without them it was about 2.6 MB. Start the UPF with
-    `upf.sh start --table-size pdrLookup=100000` (80,000 PDRs) and run
-    `qos_metrics` alone with `--patch patches/qos-metrics-80k-flows.diff`,
-    which lifts its latency limits. First at `4448b38ff`, the PR before its
-    receive-limit commit: the read should fail with `RESOURCE_EXHAUSTED`. Then
-    at the PR's head: it should pass, covering every flow. The agent's side
-    is covered by a unit test that fails the same way without the limit.
-  - Then propose limits on #1448 from the healthy runs, once the maintainers
-    answer its questions.
+- Propose limits on [omec-project/upf#1448] from the healthy runs, once the
+  maintainers answer its questions.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
   `test/integration` on the upf node, routing and neighbor scenarios, and
   restart and reconciliation tests.
