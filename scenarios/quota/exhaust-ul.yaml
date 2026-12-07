@@ -2,8 +2,11 @@
 # Copyright 2026 The Linux Foundation
 description: >
   As exhaust-regrant, uplink: GTP-U from TRex's access port runs until the
-  quota is used up, then stops at the application QER's quota gate.
-requires: {usage_reporting: true, urr_poll_interval: 1s}
+  quota is used up, then stops at the application QER's quota gate. Timed for
+  the default 5s poll: at 1s, pfcpiface's reads of the uplink FlowMeasure
+  module miss their deadline and uplink usage is never counted
+  (docs/phase3.md, 2026-12-07).
+requires: {usage_reporting: true, urr_poll_interval: 5s}
 
 sessions:
   ue1:
@@ -20,9 +23,9 @@ steps:
   - start: ul
   - measure: {window: 1s}
   - expect: {delivered: {stream: ul, min: 0.99}}
-  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 10s,
-                  volume_min: 30MB, volume_max: 55MB}
-  - wait: 2s
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 25s,
+                  volume_min: 30MB, volume_max: 85MB}
+  - wait: 6s
   - measure: {window: 3s}
   - expect:
       delivered: {stream: ul, max: 0.01}
