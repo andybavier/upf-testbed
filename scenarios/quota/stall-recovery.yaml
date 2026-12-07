@@ -2,11 +2,11 @@
 # Copyright 2026 The Linux Foundation
 description: >
   A gate write that doesn't finish is written again at a later poll
-  (omec-project/upf#1424). Needs BESS paused on the upf node during each
-  "PAUSE" note's step and the modification after it, for about 10s
-  (docs/harness.md#testing-1424): the first pause covers a grant that
-  reopens the gate, the second a zero quota that closes it. Timed for the
-  default 5s urr_poll_interval.
+  (omec-project/upf#1424). BESS is paused for 10s around each of two
+  modifications: a grant that reopens the gate, and a zero quota that closes
+  it. Start `scripts/stall-bess.sh 21 44` on the upf node first: it times the
+  pauses from the session's establishment, which this scenario's fixed waits
+  make predictable. Timed for the default 5s urr_poll_interval.
 requires: {usage_reporting: true, urr_poll_interval: 5s}
 
 sessions:
@@ -18,30 +18,29 @@ sessions:
 streams:
   dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
 
+# Seconds after establishment: the quota runs out and its gate closes by
+# about +13; the first pause is +21 to +31, around the grant at +23; the
+# second +44 to +54, around the zero quota at +46. Each check comes a full
+# poll after its pause ends.
 steps:
-  - establish: ue1
+  - establish: ue1                                        # +0
   - start: dl
-  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 25s}
-  - wait: 6s
-  - measure: {window: 2s}
-  - expect: {delivered: {stream: dl, max: 0.01}}
-  - note: PAUSE 1 - pause bess now for 10s
-  - wait: 3s
-  # Answered once the datapath write times out; the gate stays closed on it.
-  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 10GB}]}
-  - wait: 6s
-  # BESS is back; the next poll should write the open gate.
   - wait: 12s
-  - measure: {window: 2s}
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 1s}
+  - wait: 5s
+  - measure: {window: 2s}                                 # +18 to +20
+  - expect: {delivered: {stream: dl, max: 0.01}}
+  - wait: 3s
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 10GB}]}   # +23, paused
+  - wait: 18s
+  - measure: {window: 2s}                                 # +41 to +43
   - expect:
       delivered: {stream: dl, min: 0.99}
       gate: {module: appQERLookup, gate: 7, max: 0}
-  - note: PAUSE 2 - pause bess now for 10s
   - wait: 3s
-  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 0}]}
-  - wait: 6s
-  - wait: 12s
-  - measure: {window: 2s}
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 0}]}      # +46, paused
+  - wait: 18s
+  - measure: {window: 2s}                                 # +64 to +66
   - expect:
       delivered: {stream: dl, max: 0.01}
       gate: {module: appQERLookup, gate: 7, min: 8000}
