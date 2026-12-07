@@ -25,7 +25,7 @@ fi
 trap 'docker unpause bess > /dev/null 2>&1 || true' EXIT
 
 log "Waiting for the next Session Establishment"
-since="$(date -u +%Y-%m-%dT%H:%M:%S)"
+since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 until grep -q "Establishment response" <<< "$(docker logs --since "$since" bess-pfcp 2>&1)"; do
 	sleep 0.2
 done
