@@ -59,8 +59,13 @@ build() {
 stop() {
 	docker rm -f "${CONTAINERS[@]}" > /dev/null 2>&1 || true
 	rm -f /var/run/netns/pause
-	# Remove this script's firewall rules.
-	while iptables -D DOCKER-USER -m comment --comment upf-testbed -j DROP 2> /dev/null; do :; done
+	# Remove this script's firewall rules. A delete has to repeat a rule's
+	# whole match, so take each as iptables -S prints it.
+	local rule args
+	while read -r rule; do
+		read -ra args <<< "${rule/#-A /-D }"
+		iptables "${args[@]}"
+	done < <(iptables -S DOCKER-USER 2> /dev/null | grep -- "--comment upf-testbed")
 }
 
 # Docker publishes BESS's gRPC, web and metrics ports and pfcpiface's PFCP
