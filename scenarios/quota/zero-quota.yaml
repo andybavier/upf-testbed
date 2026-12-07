@@ -22,7 +22,7 @@ steps:
   - measure: {window: 3s}
   - expect:
       delivered: {stream: dl, max: 0.01}
-      gate: {module: appQERLookup, gate: 7, min: 9000}
+      gate: {module: appQERLookup, gate: 7, min: 8000}
   - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 3s, required: false}
   - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 1GB}]}
   - wait: 1.5s

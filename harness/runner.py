@@ -321,8 +321,10 @@ class Runner:
                     self.client.reports_cond.wait(left)
         label = f"report {want}"
         if found is None:
-            self.check(step, label, False, f"none within {timeout:g}s")
-            if arg.get("required", True):
+            required = arg.get("required", True)
+            # A report the scenario only records is skipped, not failed.
+            self.check(step, label, False if required else None, f"none within {timeout:g}s")
+            if required:
                 raise ScenarioError(f"step {step}: no {label}")
             return
         waited = found.received - start

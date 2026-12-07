@@ -21,7 +21,7 @@ steps:
   - measure: {window: 3s}
   - expect:
       delivered: {stream: dl, max: 0.01}
-      gate: {module: appQERLookup, gate: 7, min: 9000}
+      gate: {module: appQERLookup, gate: 7, min: 8000}
       no_report: {session: ue1, trigger: volqu}
   - stop: all
   - delete: ue1

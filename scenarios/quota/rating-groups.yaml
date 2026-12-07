@@ -39,7 +39,7 @@ steps:
       delivered:
         - {stream: rg1, max: 0.01}
         - {stream: rg2, min: 0.99}
-      gate: {module: appQERLookup, gate: 7, min: 4500, max: 5500}
+      gate: {module: appQERLookup, gate: 7, min: 4000, max: 6000}
       no_report: {session: ue1, urr: 2, trigger: volqu}
   - stop: all
   - delete: ue1

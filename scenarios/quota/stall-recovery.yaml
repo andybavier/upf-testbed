@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  A gate write that doesn't finish is written again at a later poll
+  (omec-project/upf#1424). Needs BESS paused on the upf node during each
+  "PAUSE" note's step and the modification after it, for about 10s
+  (docs/harness.md#testing-1424): the first pause covers a grant that
+  reopens the gate, the second a zero quota that closes it. Timed for the
+  default 5s urr_poll_interval.
+requires: {usage_reporting: true, urr_poll_interval: 5s}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 30MB}]
+
+streams:
+  dl: {session: ue1, dir: dl, pps: 10000, size: 1000}
+
+steps:
+  - establish: ue1
+  - start: dl
+  - wait_report: {session: ue1, urr: 1, trigger: volqu, timeout: 25s}
+  - wait: 6s
+  - measure: {window: 2s}
+  - expect: {delivered: {stream: dl, max: 0.01}}
+  - note: PAUSE 1 - pause bess now for 10s
+  - wait: 3s
+  # Answered once the datapath write times out; the gate stays closed on it.
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 10GB}]}
+  - wait: 6s
+  # BESS is back; the next poll should write the open gate.
+  - wait: 8s
+  - measure: {window: 2s}
+  - expect:
+      delivered: {stream: dl, min: 0.99}
+      gate: {module: appQERLookup, gate: 7, max: 0}
+  - note: PAUSE 2 - pause bess now for 10s
+  - wait: 3s
+  - modify: {session: ue1, update_urr: [{id: 1, volume_quota: 0}]}
+  - wait: 6s
+  - wait: 8s
+  - measure: {window: 2s}
+  - expect:
+      delivered: {stream: dl, max: 0.01}
+      gate: {module: appQERLookup, gate: 7, min: 8000}
+  - stop: all
+  - delete: ue1
