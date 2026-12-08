@@ -1,0 +1,112 @@
+{
+  "scenario": "stall-recovery",
+  "passed": true,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 0.0s: seqn 0, triggers ['VOLQU'], volume 55033590"
+    },
+    {
+      "step": 7,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 9,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 12,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "1.0 in [0.99, ]"
+    },
+    {
+      "step": 12,
+      "kind": "appQERLookup gate 7",
+      "ok": true,
+      "detail": "0.0 pps in [, 0 pps]"
+    },
+    {
+      "step": 14,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 17,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 17,
+      "kind": "appQERLookup gate 7",
+      "ok": true,
+      "detail": "11723.2 pps in [8000 pps, ]"
+    },
+    {
+      "step": 19,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 32469.385988151,
+      "source": "report",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 55033590,
+      "uplink": 0,
+      "downlink": 55033590,
+      "cause_sent": 1
+    },
+    {
+      "received": 32513.275404047,
+      "source": "report",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 90842152,
+      "uplink": 0,
+      "downlink": 90842152,
+      "cause_sent": 1
+    },
+    {
+      "received": 32532.017836967,
+      "source": "deletion",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 2,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 40997880,
+      "uplink": 0,
+      "downlink": 40997880,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 13
+}

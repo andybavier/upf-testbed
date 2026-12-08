@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="check_rules.FarTest" tests="1" file="check_rules.py" time="0.183" timestamp="2026-12-08T01:52:16" failures="0" errors="0" skipped="0">
+	<testcase classname="check_rules.FarTest" name="runTest" time="0.183" timestamp="2026-12-08T01:52:16" file="upf-tests/tests/unary/check_rules.py" line="46">
+		<system-out><![CDATA[add far response:
+
+
+del far response:
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+]]></system-out>
+	</testcase>
+</testsuite>

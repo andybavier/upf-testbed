@@ -1,0 +1,25 @@
+{"t": 0.005, "event": "pfcp", "dir": "tx", "type": 5, "seq": 1, "summary": "PFCPAssociationSetupRequest", "hex": "2005001500000100003c0005008069901100600004eec1e4fd"}
+{"t": 0.009, "event": "pfcp", "dir": "rx", "type": 6, "seq": 1, "summary": "PFCPAssociationSetupResponse", "hex": "2006003500000100003c000500ac110002001300010100600004eec1e4fd002b0004100000000074000f61c612000108696e7465726e657400"}
+{"t": 0.01, "event": "step", "step": 1, "action": "establish", "arg": "ue1"}
+{"t": 0.027, "event": "pfcp", "dir": "tx", "type": 50, "seq": 2, "summary": "PFCPSessionEstablishmentRequest", "hex": "21320142000000000000000000000200003c000500806990110039000d020000000000001005806990110001004a003800020001001d0004000000640002001b0014000100001500090100001000c6120001005d00050210000001005f000100006c000400000001006d000400000001005100040000000100010038003800020002001d0004000000640002000e0014000101005d00050610000001006c000400000002006d000400000001005100040000000100030016006c000400000001002c00010200040005002a00010100030024006c000400000002002c00010200040013002a0001000054000a0100000020000b01018100070020006d0004000000010019000100001a000a00000f424000000f4240007c000109000600280051000400000001003e000102002500020100004000040000003c00490009010000000001312d00"}
+{"t": 0.425, "event": "pfcp", "dir": "rx", "type": 51, "seq": 2, "summary": "PFCPSessionEstablishmentResponse", "hex": "2133002b000000000000100500000200003c000500ac11000200130001010039000d0247d60ff4a98a9220ac110002"}
+{"t": 0.425, "event": "check", "step": 1, "kind": "establish ue1 cause", "ok": true, "detail": "cause 1, expected 1"}
+{"t": 0.425, "event": "step", "step": 2, "action": "start", "arg": "dl"}
+{"t": 0.439, "event": "step", "step": 3, "action": "wait", "arg": "5s"}
+{"t": 5.008, "event": "pfcp", "dir": "rx", "type": 1, "seq": 1, "summary": "PFCPHeartbeatRequest", "hex": "2001000c0000010000600004eec1e4fd"}
+{"t": 5.011, "event": "pfcp", "dir": "tx", "type": 2, "seq": 1, "summary": "PFCPHeartbeatResponse", "hex": "2002000c0000010000600004eec1e4fd"}
+{"t": 5.44, "event": "step", "step": 4, "action": "measure", "arg": {"window": "3s"}}
+{"t": 8.524, "event": "measure", "step": 4, "window": 3.013, "streams": {"dl": {"tx_pps": 10192.4, "rx_pps": 0.0, "tx_bps": 81865034, "rx_bps": 0, "delivered": 0.0}}, "gates": {"appQERLookup": {"1": 0.0, "2": 0.0, "3": 0.0, "4": 0.0, "5": 0.0, "6": 0.0, "7": 9999.8}, "sessionQERLookup": {"1": 0.0, "2": 0.0, "3": 0.0, "4": 0.0, "5": 0.0, "6": 0.0, "7": 0.0}}}
+{"t": 8.524, "event": "step", "step": 5, "action": "expect", "arg": {"delivered": {"stream": "dl", "max": 0.01}, "gate": {"module": "appQERLookup", "gate": 7, "min": 8000}, "no_report": {"session": "ue1", "trigger": "volqu"}}}
+{"t": 8.524, "event": "check", "step": 5, "kind": "delivered dl", "ok": true, "detail": "0.0 in [, 0.01]"}
+{"t": 8.525, "event": "check", "step": 5, "kind": "appQERLookup gate 7", "ok": true, "detail": "9999.8 pps in [8000 pps, ]"}
+{"t": 8.525, "event": "check", "step": 5, "kind": "no report {'session': 'ue1', 'trigger': 'volqu'}", "ok": true, "detail": "0 found"}
+{"t": 8.525, "event": "step", "step": 6, "action": "stop", "arg": "all"}
+{"t": 8.553, "event": "step", "step": 7, "action": "delete", "arg": "ue1"}
+{"t": 8.555, "event": "pfcp", "dir": "tx", "type": 54, "seq": 3, "summary": "PFCPSessionDeletionRequest", "hex": "2136000c47d60ff4a98a922000000300"}
+{"t": 9.556, "event": "pfcp", "dir": "retx", "type": 54, "seq": 3, "summary": "PFCPSessionDeletionRequest", "hex": "2136000c47d60ff4a98a922000000300"}
+{"t": 9.908, "event": "pfcp", "dir": "rx", "type": 55, "seq": 3, "summary": "PFCPSessionDeletionResponse", "hex": "213700580000000000001005000003000013000101004f004300510004000000010068000400000000003f00020008004b0004eec1e4fd004c0004eec1e506004200190700000000020a5a66000000000000000000000000020a5a66"}
+{"t": 9.909, "event": "check", "step": 7, "kind": "delete ue1 cause", "ok": true, "detail": "cause 1, expected 1"}
+{"t": 9.912, "event": "pfcp", "dir": "rx", "type": 55, "seq": 3, "summary": "PFCPSessionDeletionResponse", "hex": "213700580000000000001005000003000013000101004f004300510004000000010068000400000000003f00020008004b0004eec1e4fd004c0004eec1e506004200190700000000020a5a66000000000000000000000000020a5a66"}
+{"t": 9.916, "event": "pfcp", "dir": "tx", "type": 9, "seq": 4, "summary": "PFCPAssociationReleaseRequest", "hex": "2009000d00000400003c00050080699011"}
+{"t": 9.918, "event": "pfcp", "dir": "rx", "type": 10, "seq": 4, "summary": "PFCPAssociationReleaseResponse", "hex": "200a001a0000040000600004eec1e4fd003c000500ac1100020013000101"}

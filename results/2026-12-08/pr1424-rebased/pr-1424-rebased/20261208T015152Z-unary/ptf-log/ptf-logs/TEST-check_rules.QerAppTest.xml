@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="check_rules.QerAppTest" tests="1" file="check_rules.py" time="0.166" timestamp="2026-12-08T01:52:16" failures="0" errors="0" skipped="0">
+	<testcase classname="check_rules.QerAppTest" name="runTest" time="0.166" timestamp="2026-12-08T01:52:16" file="upf-tests/tests/unary/check_rules.py" line="67">
+		<system-out><![CDATA[add qer response:
+rates(ulCbs=1, ulPbs=1, ulEbs=1, ulCir=1, ulPir=1, dlCbs=1, dlPbs=1, dlEbs=1, dlCir=1, dlPir=1)
+
+
+
+del qer response:
+
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+]]></system-out>
+	</testcase>
+</testsuite>

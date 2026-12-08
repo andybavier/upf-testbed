@@ -451,6 +451,34 @@ Four earlier attempts, whose pauses came after the scenario had finished, are
 not kept; the harness's log on the node arrives only at the end, and polling
 it over ssh was too slow.
 
+## 2026-12-08: #1424 rebased
+
+gab-arrobo rebased [omec-project/upf#1424] onto `main` (`d9b7c2857`, which
+has #1442 and #1448) after the 2026-12-07 report; its head is now
+`6dd879574`. `git range-diff` shows the same patch as `58bda4a0a`. Rerun on
+the same experiment, with the same steps; raw results are under
+`results/2026-12-08/pr1424-rebased/`.
+
+- PTF, on a UPF without usage reporting: unary 5/5, linerate 6/6
+  (`pr-1424-rebased`), including #1448's `qos_metrics` checks (10,000
+  counted and quantile flows in each module). `baseline`'s p99.9 stayed flat
+  over the linerate run and three `baseline` runs after it: 60, 60, 50 and
+  60 µs (p50 30, p99 50), where `58bda4a0a` went 90, 400, 1,000, 1,000 µs.
+  #1442 stops #1392's slowdown with the PR's changes too.
+- Quota scenarios at a 1 s poll (`pr-1424-rebased`): `smoke/pfcp`,
+  `exhaust-regrant`, `zero-quota` (its optional report skipped),
+  `rating-groups`, `no-volqu`, `remove-urr`, `refused-report` and
+  `marking/remark` all passed. The 1 s poll's uplink reads still missed
+  their deadline (378 `DeadlineExceeded` in about 3 minutes), as in
+  [omec-project/upf#1451].
+- At the default 5 s poll (`pr-1424-rebased-poll5s`): `exhaust-ul` passed
+  (VOLQU at 42.6 MB for a 30 MB quota, then gate 7, and a grant reopened it),
+  and `stall-recovery` passed at the first attempt, with `stall-bess.sh 21 44`
+  pausing BESS at +21.1 s and +44.1 s. The log shows the same sequence as
+  before: `appQERLookup add did not complete`, "the datapath did not take the
+  quota gates … written again at the next poll", and `quota gates of session
+  … changed` at the first poll after each pause.
+
 ## Upstream fixes
 
 In dependency order, with their state on 2026-12-07:
@@ -496,8 +524,8 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
-- Report the #1424 results on the PR, including the 1 s poll's missed reads
-  and the suggestion to rebase onto `main`.
+- Answer gab-arrobo's "ready to merge?" on #1424 with the rebased run.
+- Follow [omec-project/upf#1451], the 1 s poll's missed uplink reads.
 - Propose limits on [omec-project/upf#1448] from the healthy runs, once the
   maintainers answer its questions.
 - The rest of phase 3 in [plan.md](plan.md#phase-3-tests-for-the-1292-refactor):
@@ -510,3 +538,4 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1442]: https://github.com/omec-project/upf/pull/1442
 [omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424
 [omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443
+[omec-project/upf#1451]: https://github.com/omec-project/upf/issues/1451
