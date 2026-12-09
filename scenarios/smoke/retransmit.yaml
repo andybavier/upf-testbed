@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Linux Foundation
+description: >
+  PFCP only, no traffic: each request is sent again once answered, as a
+  control plane that lost the response would, and the retransmission must get
+  the original response (TS 29.244 clause 6.4; omec-project/upf#1461). A
+  removal handled twice is refused the second time for the rule it already
+  removed. Runs against any pfcpiface, including one on a laptop against
+  pkg/fake_bess (--no-traffic --no-bess).
+requires: {usage_reporting: true}
+
+sessions:
+  ue1:
+    ue_ip: 16.0.0.1
+    qers: [{id: 1, mbr: 1Gbps}]
+    urrs: [{id: 1, measure: [volum], triggers: [volqu], volume_quota: 1GB}]
+
+steps:
+  - establish: ue1
+  # Creates a rule: handled again, it would create it twice.
+  - modify:
+      session: ue1
+      create_qer: [{id: 2, mbr: 500Mbps}]
+      update_pdr: [{id: 1, qers: [1, 2]}, {id: 2, qers: [1, 2]}]
+      retransmit: true
+  # Only sets a value: harmless to handle again, but still the same response.
+  - modify: {session: ue1, update_qer: [{id: 1, mbr: 800Mbps}], retransmit: true}
+  # Removes a rule: handled again, it is refused for the URR it removed.
+  - modify:
+      session: ue1
+      update_pdr: [{id: 1, urrs: []}, {id: 2, urrs: []}]
+      remove_urr: [1]
+      retransmit: true
+  # Handled again, the session would be gone (omec-project/upf#1405).
+  - delete: {session: ue1, retransmit: true}

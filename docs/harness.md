@@ -27,7 +27,10 @@ first scenarios test the URR volume quota of [omec-project/upf#1424].
   quota needs (Volume Quota, VOLQU, Usage Report, UR-SEQN). The client
   retransmits requests (T1 1 s, N1 3), answers the UPF's Heartbeat Requests,
   and answers and records its Session Report Requests. A scenario can have it
-  refuse the next reports with a cause of its choosing.
+  refuse the next reports with a cause of its choosing. It keeps every
+  response by sequence number: a scenario fails if the UPF answered a request
+  and its retransmission differently (TS 29.244 clause 6.4), whether the
+  client's timer sent the retransmission or a step's `retransmit` did.
 - **Sessions** (`harness/session.py`): one session per UE, an uplink PDR
   matched by the UPF's N3 TEID and a downlink PDR by the UE address, FARs that
   forward to core and encapsulate to the gNB, and the scenario's QERs and
@@ -92,6 +95,11 @@ with `pkg/fake_bess` as its datapath. The fake exits on the FlowMeasure reads
 that usage reporting makes, so give it a gRPC interceptor that answers those
 with an empty response; usage then stays at zero, and no report is generated.
 That is how the harness was first tested, against #1424 at `58bda4a0a`.
+The fake also has no `sliceMeter` module, so set `slice_rate_limit_config`'s
+rates to 0. `scenarios/smoke/retransmit.yaml` runs the same way: against
+`main` at `7cb76e91d` its URR removal's retransmission gets cause 73
+([omec-project/upf#1461]); with the fix, every retransmission gets the
+original response.
 
 ## Scenarios
 
@@ -140,8 +148,8 @@ Steps:
 | Step | Does |
 |---|---|
 | `establish: S` or `{session, expect_cause}` | Session Establishment |
-| `modify: {session, create_<rule>, update_<rule>, remove_<rule>, expect_cause}` | Session Modification; `<rule>` is `pdr`, `far`, `qer` or `urr`; updates and creates take specs, removes take IDs |
-| `delete: S` | Session Deletion |
+| `modify: {session, create_<rule>, update_<rule>, remove_<rule>, expect_cause, retransmit}` | Session Modification; `<rule>` is `pdr`, `far`, `qer` or `urr`; updates and creates take specs, removes take IDs; with `retransmit: true`, the request is sent again once answered, and the retransmission must get the same response |
+| `delete: S` or `{session, retransmit}` | Session Deletion |
 | `start: [streams]`, `stop: [streams]` or `stop: all` | traffic |
 | `wait: 2s` | sleep |
 | `measure: {window: 3s}` | each stream's tx and rx rate and delivered share, and each QoS gate's packets per second, over the window |
@@ -195,3 +203,4 @@ without `--urr-poll-interval`. See
 [phase3.md](phase3.md#2026-12-07-1424-on-hardware) for the 2026-12-07 results.
 
 [omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424
+[omec-project/upf#1461]: https://github.com/omec-project/upf/issues/1461

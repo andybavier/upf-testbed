@@ -83,6 +83,7 @@ class Runner:
         out.mkdir(parents=True, exist_ok=True)
         self._events = (out / "events.jsonl").open("w")
         client.on_message = self._on_pfcp
+        client.responses.clear()
         if traffic is not None:
             traffic.clear()
             for name, spec in (scenario.get("streams") or {}).items():
@@ -128,6 +129,7 @@ class Runner:
             self.event("aborted", reason=aborted)
         finally:
             self.cleanup()
+        self.check_duplicate_responses()
         ok = aborted is None and all(c.ok is not False for c in self.checks)
         summary = {
             "scenario": self.scenario["name"],
@@ -180,22 +182,47 @@ class Runner:
         if not ok and want == pfcp.CAUSE_ACCEPTED:
             raise ScenarioError(f"session {s.name} was not established")
 
+    def check_duplicate_responses(self):
+        """Fails the scenario if the UPF answered a request and its
+        retransmission differently: a retransmission is answered with the
+        original response (TS 29.244 clause 6.4). It covers retransmissions
+        the client's own timer sent, as well as the `retransmit` option's."""
+        for seq, responses in sorted(self.client.differing_responses().items()):
+            causes = [pfcp.cause_of(pfcp.P.PFCP(r).payload) for r in responses]
+            self.check(0, f"responses to sequence number {seq}", False,
+                       f"{len(responses)} different responses, causes {causes}")
+
+    def _request(self, step, what, body, seid, retransmit):
+        """Sends a request; with `retransmit`, sends it again once answered and
+        checks that the retransmission gets the same response."""
+        if not retransmit:
+            return self.client.request(body, seid=seid)
+        first, second = self.client.request_retransmitted(body, seid=seid)
+        a, b = pfcp.P.PFCP(first).payload, pfcp.P.PFCP(second).payload
+        self.check(step, f"{what} retransmission", first == second,
+                   "answered with the same response" if first == second else
+                   f"answered with cause {pfcp.cause_of(b)}, the original with cause {pfcp.cause_of(a)}")
+        return a
+
     def do_modify(self, step, arg):
         arg = dict(arg)
         s = self._session(arg.pop("session"))
         want = arg.pop("expect_cause", pfcp.CAUSE_ACCEPTED)
+        retransmit = arg.pop("retransmit", False)
         if s.name not in self.established:
             raise ScenarioError(f"session {s.name} isn't established")
         body, new = s.modification(arg, self.addrs)
-        resp = self.client.request(body, seid=s.up_seid)
+        resp = self._request(step, f"modify {s.name}", body, s.up_seid, retransmit)
         self.client.add_reports(pfcp.usage_reports(resp, "modification", s.cp_seid))
         if self._expect_cause(step, f"modify {s.name}", resp, want) and want == pfcp.CAUSE_ACCEPTED:
             new.up_seid = s.up_seid
             self.sessions[s.name] = new
 
     def do_delete(self, step, arg):
-        s = self._session(arg)
-        resp = self.client.request(pfcp.P.PFCPSessionDeletionRequest(IE_list=[]), seid=s.up_seid)
+        arg = arg if isinstance(arg, dict) else {"session": arg}
+        s = self._session(arg["session"])
+        resp = self._request(step, f"delete {s.name}", pfcp.P.PFCPSessionDeletionRequest(IE_list=[]),
+                             s.up_seid, arg.get("retransmit", False))
         self.client.add_reports(pfcp.usage_reports(resp, "deletion", s.cp_seid))
         self.established.discard(s.name)
         if step:

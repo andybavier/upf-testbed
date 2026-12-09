@@ -109,6 +109,36 @@ class ClientTest(unittest.TestCase):
         t.join()
         self.assertTrue(result["same_seq"])
 
+    def _answer_twice(self, causes):
+        """Answers a request and its retransmission with the given causes."""
+        def answer():
+            for cause in causes:
+                req = self.upf.recv()
+                self.upf.send(P.PFCP(version=1, S=0, seq=req.seq)
+                              / P.PFCPAssociationSetupResponse(
+                                  IE_list=[P.IE_Cause(cause=cause)]), self.client_addr)
+
+        t = threading.Thread(target=answer)
+        t.start()
+        return t
+
+    def test_retransmission_answered_the_same(self):
+        t = self._answer_twice([1, 1])
+        first, second = self.client.request_retransmitted(
+            P.PFCPAssociationSetupRequest(IE_list=[self.client.node_id()]))
+        t.join()
+        self.assertEqual(first, second)
+        self.assertEqual(self.client.differing_responses(), {})
+
+    def test_retransmission_answered_differently(self):
+        t = self._answer_twice([1, 73])
+        first, second = self.client.request_retransmitted(
+            P.PFCPAssociationSetupRequest(IE_list=[self.client.node_id()]))
+        t.join()
+        self.assertEqual(pfcp.cause_of(P.PFCP(first).payload), 1)
+        self.assertEqual(pfcp.cause_of(P.PFCP(second).payload), 73)
+        self.assertEqual(list(self.client.differing_responses()), [P.PFCP(first).seq])
+
     def test_request_gives_up(self):
         self.client.t1, self.client.n1 = 0.05, 1
         with self.assertRaises(pfcp.PFCPError):

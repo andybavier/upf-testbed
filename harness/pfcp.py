@@ -5,7 +5,9 @@ PFCP layer.
 
 It sends requests and retransmits them until answered, answers the UPF's
 Heartbeat Requests, and answers and records its Session Report Requests, with
-a cause the scenario can choose, so a test can refuse a report.
+a cause the scenario can choose, so a test can refuse a report. It keeps every
+response the UPF sends, by sequence number, so a retransmission answered
+differently from its original shows (TS 29.244 clause 6.4).
 """
 
 from __future__ import annotations
@@ -156,6 +158,8 @@ class PFCPClient:
         # Answers already sent, by (address, seq): a retransmitted request gets
         # the same answer and isn't recorded twice.
         self._answered: dict[tuple, bytes] = {}
+        # Every response received, by sequence number, as sent.
+        self.responses: dict[int, list[bytes]] = {}
         self.reports: list[UsageReport] = []
         self.reports_cond = threading.Condition()
         self.report_policy = ReportPolicy()
@@ -182,25 +186,47 @@ class PFCPClient:
     def request(self, body, seid: int | None = None, timeout: float | None = None):
         """Sends a request and returns the response, retransmitting every t1
         seconds up to n1 times (TS 29.244 clause 6.4)."""
-        seq = self._next_seq()
-        hdr = P.PFCP(version=1, S=int(seid is not None), seq=seq)
+        return self._send(self._message(body, seid), timeout)
+
+    def request_retransmitted(self, body, seid: int | None = None,
+                              timeout: float | None = None):
+        """Sends a request, and once it is answered sends it again unchanged, as
+        a control plane that lost the response would. Returns both responses,
+        each as sent: the second should be the first again."""
+        msg = self._message(body, seid)
+        self._send(msg, timeout)
+        self._send(msg, timeout, retransmission=True)
+        seq = int(msg.seq)
+        first, second = self.responses[seq][0], self.responses[seq][-1]
+        return first, second
+
+    def _message(self, body, seid):
+        hdr = P.PFCP(version=1, S=int(seid is not None), seq=self._next_seq())
         if seid is not None:
             hdr.seid = seid
-        msg = hdr / body
-        raw = bytes(msg)
+        return hdr / body
+
+    def _send(self, msg, timeout, retransmission=False):
+        seq, raw = int(msg.seq), bytes(msg)
         pending = _Pending()
         with self._lock:
             self._pending[seq] = pending
         try:
             for attempt in range(self.n1 + 1):
-                self.on_message("tx" if attempt == 0 else "retx", msg)
+                self.on_message("retx" if attempt or retransmission else "tx", msg)
                 self.sock.sendto(raw, self.upf)
                 if pending.event.wait(timeout or self.t1):
                     return pending.response
-            raise PFCPError(f"no response to {body.name} after {self.n1 + 1} tries")
+            raise PFCPError(f"no response to {msg.payload.name} after {self.n1 + 1} tries")
         finally:
             with self._lock:
                 self._pending.pop(seq, None)
+
+    def differing_responses(self) -> dict[int, list[bytes]]:
+        """The sequence numbers the UPF answered more than once, not always with
+        the same response."""
+        with self._lock:
+            return {seq: list(rs) for seq, rs in self.responses.items() if len(set(rs)) > 1}
 
     def _answer(self, addr, req, body, seid: int | None = None):
         hdr = P.PFCP(version=1, S=int(seid is not None), seq=req.seq)
@@ -239,6 +265,9 @@ class PFCPClient:
         if mtype not in REQUESTS:
             self.on_message("rx", msg)
             with self._lock:
+                self.responses.setdefault(int(msg.seq), []).append(bytes(msg))
+                if len(self.responses) > 4096:
+                    self.responses.pop(next(iter(self.responses)))
                 pending = self._pending.get(int(msg.seq))
             if pending is not None:
                 pending.response = msg.payload

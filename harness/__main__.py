@@ -60,6 +60,7 @@ def check(paths) -> int:
                     arg = dict(arg)
                     name = arg.pop("session")
                     arg.pop("expect_cause", None)
+                    arg.pop("retransmit", None)
                     body, sessions[name] = sessions[name].modification(arg, addrs)
                     bytes(pfcp.P.PFCP(version=1, S=1, seq=1) / body)
                 elif kind in ("start", "stop") and arg != "all":
