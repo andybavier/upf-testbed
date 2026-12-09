@@ -1,0 +1,92 @@
+{
+  "scenario": "pfcp",
+  "passed": true,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 2,
+      "kind": "establish ue2 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 3,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 5,
+      "kind": "modify ue2 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 6,
+      "kind": "modify ue2 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 7,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 73, expected 73"
+    },
+    {
+      "step": 9,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 10,
+      "kind": "delete ue2 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2230.105701294,
+      "source": "modification",
+      "cp_seid": 4097,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 0,
+      "uplink": 0,
+      "downlink": 0,
+      "cause_sent": null
+    },
+    {
+      "received": 2235.14659605,
+      "source": "deletion",
+      "cp_seid": 4096,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 0,
+      "uplink": 0,
+      "downlink": 0,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 1
+}

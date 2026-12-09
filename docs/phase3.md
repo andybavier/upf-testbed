@@ -479,6 +479,63 @@ the same experiment, with the same steps; raw results are under
   quota gates … written again at the next poll", and `quota gates of session
   … changed` at the first poll after each pause.
 
+## 2026-12-09: #1458 on hardware
+
+[omec-project/upf#1458] has `main` build the datapath
+(`NewPFCPIface(conf, NewBESS(*bessAddr))`) and stop the agent by cancelling
+`Run`'s context on SIGINT or SIGTERM. Tested at its head `8ad89a555`, which
+merges `main` at `7cb76e91d` (with #1455 and #1459), on a new experiment
+(trex `c220g5-120102`, upf `c220g5-120103`, Wisconsin). Raw results are under
+`results/2026-12-09/pr1458/`.
+
+| Check | Result |
+|---|---|
+| PTF, UPF without usage reporting | unary 5/5, linerate 6/6; `baseline` p50/p99/p99.9 30/50/60 µs; `qos_metrics` counted 10,000 flows per module, post-QoS downlink slow share 0.004% |
+| Harness at a 1 s poll (`pr-1458-poll1s`) | `smoke/pfcp`, `exhaust-regrant`, `rating-groups`, `refused-report`, `remove-urr`, `zero-quota` and `marking/remark` passed; `no-volqu` failed once, then passed 2 of 3 (below) |
+| Harness at the default 5 s poll (`pr-1458-poll5s`) | `exhaust-ul` passed; `stall-recovery` aborted once on a harness timeout (below), then passed, with "did not take the quota gates" and "quota gates … changed" after each pause |
+| Shutdown | `docker stop bess-pfcp` took 0.23 s; exit code 0; the log shows "stopping the agent: terminated signal received", then the HTTP server, PFCP node and BESS connection closing |
+| GTP-U path monitoring (`pr-1458-pathmon`) | `upf.sh start --gtpu-path-monitoring` set it for both sides: BESS has the `gtpuPathMonitoring` module, pfcpiface logged `EnableGtpuPathMonitoring:true`; `smoke/pfcp` passed with no path-monitoring errors. No gNB answers echoes here, so the module counted no packets |
+
+The agent connected to BESS at `localhost:10514`, the `-bess` default `main`
+now owns. It still logs "SetUpfInfo bess" and the address at ERROR level, as
+`main` did before.
+
+The first harness pass ran every quota scenario at the 5 s poll, which was a
+mistake in the plan: all but `exhaust-ul` and `stall-recovery` are timed for
+1 s ([harness.md](harness.md)). `exhaust-regrant`, `no-volqu` and
+`refused-report` failed there on timing (a 76 MB report for a 30 MB quota, a
+gate closed mid-measurement, a report waited for 5 s), and passed at 1 s.
+
+### `no-volqu` at a 1 s poll
+
+`no-volqu`'s 20 MB quota should close the gate about 2 s in. In the failing
+run it closed at +8 s: the downlink reads missed `pfcpiface`'s 800 ms deadline
+for eight polls in a row, so its usage wasn't counted until then
+([omec-project/upf#1451]). This UPF missed downlink reads more often than on
+2026-12-07: 37 times in under 3 minutes (uplink every poll), against 31 in 12
+minutes then. Nothing on the read path changed between `6dd879574` (tested
+2026-12-08) and this head. Three reruns: two passed, one delivered 22% in its
+window.
+
+### `stall-recovery`'s second measurement
+
+Its measurement at +41.6 s (a 2 s window, which takes about 2.5 s here) read
+the BESS gate counters at +44.1 s, as the second pause froze BESS, and the
+read's 5 s timeout aborted the scenario. The UPF behaved: the first pause's
+gate write was retried and taken at the next poll. The scenario has about
+0.4 s of margin before the second pause; it passed on the rerun.
+
+### A retransmitted Session Modification is processed twice
+
+In `smoke/pfcp`, the Session Modification that removes ue2's URR took 1.2 s to
+answer, and the harness retransmitted it after 1 s. The agent answered both:
+cause 1 for the original, then cause 73 for the retransmission ("URR 1 not
+found", from #1459's check), since it had processed it again. TS 29.244 asks
+a UPF to answer a duplicate request with its original response; `pfcpiface`
+does this for Session Deletion only (`messages_session.go`). The harness
+takes the first response, so the scenario passed. Not from #1458; worth an
+upstream issue.
+
 ## Upstream fixes
 
 In dependency order, with their state on 2026-12-07:
@@ -524,47 +581,9 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
-### Plan: #1458 on hardware
-
-[omec-project/upf#1458] moves the choice of datapath and the signal handling
-into `cmd/pfcpiface/main.go`: `main` builds the agent with
-`NewPFCPIface(conf, NewBESS(*bessAddr))` and cancels `Run`'s context on SIGINT
-or SIGTERM. Its head, `8ad89a555063857ea8cc2482de8ac97c0f7bada2`, merges `main`
-at `7cb76e91d` (with #1455 and #1459), so one build also gives #1455's
-zero-quota change its first hardware run. CI covers #1458 with a fake
-datapath only. About 1.5 hours once the nodes are up.
-
-0. On both nodes, `git -C /local/repository pull` (this plan needs the
-   `--gtpu-path-monitoring` option of `upf.sh start`). On both, set
-   `sha=8ad89a555063857ea8cc2482de8ac97c0f7bada2`.
-1. **Build** on the upf node: `upf.sh build --ref "$sha"`. `bess-pfcp` runs
-   without `-bess`, so it uses the flag's default, `localhost:10514`, which
-   the flag kept when it moved to `main`.
-2. **PTF**, UPF started with no options: `ptf.sh --upf-ref "$sha" --label
-   pr-1458 unary`, then `upf.sh start` again and one `linerate`. Expect
-   unary 5/5 and linerate 6/6, with `qos_metrics` covering 10,000 flows.
-3. **Harness**, UPF started with `--usage-reporting --heartbeats` (default 5 s
-   poll): `harness.sh --upf-ref "$sha" --label pr-1458
-   scenarios/smoke/pfcp.yaml scenarios/quota/*.yaml
-   scenarios/marking/remark.yaml`, with `stall-bess.sh 21 44` on the upf node
-   for `stall-recovery`. Expect every scenario to pass. `zero-quota` and
-   `no-volqu` are #1455's cases; the modification scenarios also show that
-   #1459's refusal of unknown rule IDs leaves normal modifications alone.
-4. **Shutdown**, on the upf node with the UPF from 3 still up:
-   `time docker stop bess-pfcp`, then `docker logs bess-pfcp 2>&1 | tail` and
-   `docker inspect -f '{{.State.ExitCode}}' bess-pfcp`. Expect it to stop in
-   a second or two, not at Docker's 10 s kill, with a "stopping the agent"
-   line and exit code 0.
-5. **Path monitoring**: `upf.sh start --usage-reporting --heartbeats
-   --gtpu-path-monitoring`, then `scenarios/smoke/pfcp.yaml`. The
-   agent now reads the setting from the config into `bess.pathMonitoring`
-   instead of a package global. Expect `docker exec bess ./bessctl show module
-   gtpuPathMonitoring` to list the module, the scenario to pass, and no
-   path-monitoring errors in `docker logs bess-pfcp`.
-6. Record the run here and under `results/<date>/pr1458/`, then post a short
-   summary on #1458.
-
-- Answer gab-arrobo's "ready to merge?" on #1424 with the rebased run.
+- Post the 2026-12-09 results on [omec-project/upf#1458].
+- Open an upstream issue for retransmitted Session Modifications.
+- Give `stall-recovery` more margin before its second pause.
 - Follow [omec-project/upf#1451], the 1 s poll's missed uplink reads.
 - Propose limits on [omec-project/upf#1448] from the healthy runs, once the
   maintainers answer its questions.

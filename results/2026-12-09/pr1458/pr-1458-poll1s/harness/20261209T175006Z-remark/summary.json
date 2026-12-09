@@ -1,0 +1,104 @@
+{
+  "scenario": "remark",
+  "passed": true,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.9988 in [0.99, ]"
+    },
+    {
+      "step": 4,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.9988 in [0.99, ]"
+    },
+    {
+      "step": 5,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 8,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.9997 in [0.99, ]"
+    },
+    {
+      "step": 8,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.9997 in [0.99, ]"
+    },
+    {
+      "step": 9,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 10,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 0.0s: seqn 0, triggers ['VOLQU'], volume 34281248"
+    },
+    {
+      "step": 13,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 13,
+      "kind": "delivered ul",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 15,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2335.332084556,
+      "source": "report",
+      "cp_seid": 4104,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 34281248,
+      "uplink": 0,
+      "downlink": 34281248,
+      "cause_sent": 1
+    },
+    {
+      "received": 2343.233026802,
+      "source": "deletion",
+      "cp_seid": 4104,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 6061928,
+      "uplink": 0,
+      "downlink": 6061928,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 3
+}

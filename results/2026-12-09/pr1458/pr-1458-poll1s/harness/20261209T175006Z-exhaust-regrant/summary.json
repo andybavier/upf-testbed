@@ -1,0 +1,136 @@
+{
+  "scenario": "exhaust-regrant",
+  "passed": true,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "1.0 in [0.99, ]"
+    },
+    {
+      "step": 5,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 3.2s: seqn 0, triggers ['VOLQU'], volume 33084244"
+    },
+    {
+      "step": 5,
+      "kind": "report volume",
+      "ok": true,
+      "detail": "33084244 in [30000000, 55000000]"
+    },
+    {
+      "step": 8,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 8,
+      "kind": "appQERLookup gate 7",
+      "ok": true,
+      "detail": "11122.4 pps in [8000 pps, ]"
+    },
+    {
+      "step": 8,
+      "kind": "no report {'session': 'ue1', 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "0 found"
+    },
+    {
+      "step": 9,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 12,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "1.0 in [0.99, ]"
+    },
+    {
+      "step": 12,
+      "kind": "appQERLookup gate 7",
+      "ok": true,
+      "detail": "0.0 pps in [, 0 pps]"
+    },
+    {
+      "step": 13,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 1.0s: seqn 1, triggers ['VOLQU'], volume 35071034"
+    },
+    {
+      "step": 13,
+      "kind": "report volume",
+      "ok": true,
+      "detail": "35071034 in [30000000, 55000000]"
+    },
+    {
+      "step": 16,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 18,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2241.069170826,
+      "source": "report",
+      "cp_seid": 4098,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 33084244,
+      "uplink": 0,
+      "downlink": 33084244,
+      "cause_sent": 1
+    },
+    {
+      "received": 2251.029907488,
+      "source": "report",
+      "cp_seid": 4098,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 35071034,
+      "uplink": 0,
+      "downlink": 35071034,
+      "cause_sent": 1
+    },
+    {
+      "received": 2257.695854213,
+      "source": "deletion",
+      "cp_seid": 4098,
+      "urr_id": 1,
+      "seqn": 2,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 9753512,
+      "uplink": 0,
+      "downlink": 9753512,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 4
+}

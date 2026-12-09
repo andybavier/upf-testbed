@@ -1,0 +1,54 @@
+{
+  "scenario": "no-volqu",
+  "passed": false,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 5,
+      "kind": "delivered dl",
+      "ok": false,
+      "detail": "0.948 in [, 0.01]"
+    },
+    {
+      "step": 5,
+      "kind": "appQERLookup gate 7",
+      "ok": false,
+      "detail": "1233.8 pps in [8000 pps, ]"
+    },
+    {
+      "step": 5,
+      "kind": "no report {'session': 'ue1', 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "0 found"
+    },
+    {
+      "step": 7,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2268.352816787,
+      "source": "deletion",
+      "cp_seid": 4099,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 34661844,
+      "uplink": 0,
+      "downlink": 34661844,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 2
+}

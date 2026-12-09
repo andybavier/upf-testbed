@@ -1,0 +1,86 @@
+{
+  "scenario": "remove-urr",
+  "passed": true,
+  "aborted": null,
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 3,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 3.6s: seqn 0, triggers ['VOLQU'], volume 25180468"
+    },
+    {
+      "step": 6,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.0 in [, 0.01]"
+    },
+    {
+      "step": 7,
+      "kind": "modify ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 8,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'source': 'modification'}",
+      "ok": true,
+      "detail": "after 0.0s: seqn 1, triggers ['TERMR'], volume 10000998"
+    },
+    {
+      "step": 11,
+      "kind": "delivered dl",
+      "ok": true,
+      "detail": "0.9987 in [0.99, ]"
+    },
+    {
+      "step": 11,
+      "kind": "appQERLookup gate 7",
+      "ok": true,
+      "detail": "0.0 pps in [, 0 pps]"
+    },
+    {
+      "step": 13,
+      "kind": "delete ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2125.383685538,
+      "source": "report",
+      "cp_seid": 4103,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 25180468,
+      "uplink": 0,
+      "downlink": 25180468,
+      "cause_sent": 1
+    },
+    {
+      "received": 2131.463330396,
+      "source": "modification",
+      "cp_seid": 4103,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 10000998,
+      "uplink": 0,
+      "downlink": 10000998,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 2
+}

@@ -1,0 +1,488 @@
+++ pwd
++ TEST_DIR=/var/lib/upf-testbed/src/upf/ptf
++ getopts t: flag
++ case "${flag}" in
++ testdir=tests/unary
++ getopts t: flag
++ testName=
++ runName=ptf-30223
++ source .env
+++ TESTER_DOCKER_IMG=bess-upf-ptf
+++ UPF_ADDR=128.105.144.13:10514
+++ TREX_ADDR=172.17.0.1
++ echo '*** Starting tests in container (ptf-30223)...'
+*** Starting tests in container (ptf-30223)...
+++ test -t 0
+++ echo -t
++ it=-t
++ docker run --name ptf-30223 -t --privileged -v /var/lib/upf-testbed/src/upf/ptf:/upf-tests/ -v /var/lib/upf-testbed/src/upf/ptf/log:/tmp bess-upf-ptf python3 -u /upf-tests/lib/ptf_runner.py --ptf-dir /upf-tests/tests/unary --trex-address 172.17.0.1 --bess-address 128.105.144.13:10514 --trex-config /upf-tests/config/trex-cfg-for-ptf.yaml --xunit --xunit-dir /tmp/ptf-logs
+2026-12-09 17:38:20,890 INFO Starting TRex daemon client...
+2026-12-09 17:38:20,891 INFO Pushing TRex config /upf-tests/config/trex-cfg-for-ptf.yaml to the server
+2026-12-09 17:38:34,984 INFO Running linerate test(s)...
+Device "ptfdummy" does not exist.
+net.ipv6.conf.ptfdummy.disable_ipv6 = 1
+2026-12-09 17:38:35,030 INFO Executing PTF command: ptf --test-dir /upf-tests/tests/unary --pypath /upf-tests/lib -i 296@ptfdummy --test-params=bess_upf_addr='128.105.144.13:10514';trex_server_addr='172.17.0.1' --xunit --xunit-dir /tmp/ptf-logs
+Using packet manipulation module: ptf.packet_scapy
+
+Running tests...
+----------------------------------------------------------------------
+  check_rules.PdrTest ... add pdr response:
+
+
+del pdr response:
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+ok (0.236s)
+  check_rules.FarTest ... add far response:
+
+
+del far response:
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+ok (0.172s)
+  check_rules.QerAppTest ... add qer response:
+rates(ulCbs=1, ulPbs=1, ulEbs=1, ulCir=1, ulPir=1, dlCbs=1, dlPbs=1, dlEbs=1, dlCir=1, dlPir=1)
+
+
+
+del qer response:
+
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+ok (0.161s)
+  check_rules.QerSessionTest ... add qer response:
+
+
+
+del qer response:
+
+
+
+Tearing down STLClient...
+Closing gRPC channel...
+ok (0.160s)
+  check_rules.MetricsTest ... inc {
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 1541676986
+  actual_hist: 1541676986
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 1541676987
+}
+out {
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  requested_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  actual_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+  diff_hist: 0
+}
+timestamp: 1796837919.20952
+
+Pre-QoS measurement module:
+{}
+
+Post-QoS downlink measurement module:
+{}
+
+Post-QoS uplink measurement module:
+{}
+
+Closing gRPC channel...
+ok (2.768s)
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.499s
+
+OK
+
+Generating XML reports...
+Generated XML report: /tmp/ptf-logs/TEST-check_rules.PdrTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-check_rules.FarTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-check_rules.QerAppTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-check_rules.QerSessionTest.xml
+Generated XML report: /tmp/ptf-logs/TEST-check_rules.MetricsTest.xml

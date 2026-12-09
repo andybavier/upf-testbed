@@ -1,0 +1,84 @@
+{
+  "scenario": "refused-report",
+  "passed": false,
+  "aborted": "step 5: no report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+  "checks": [
+    {
+      "step": 1,
+      "kind": "establish ue1 cause",
+      "ok": true,
+      "detail": "cause 1, expected 1"
+    },
+    {
+      "step": 4,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": true,
+      "detail": "after 3.6s: seqn 0, triggers ['VOLQU'], volume 26442548"
+    },
+    {
+      "step": 5,
+      "kind": "report {'session': 'ue1', 'urr': 1, 'trigger': 'volqu'}",
+      "ok": false,
+      "detail": "none within 5s"
+    }
+  ],
+  "reports": [
+    {
+      "received": 2115.321683268,
+      "source": "report",
+      "cp_seid": 4102,
+      "urr_id": 1,
+      "seqn": 0,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 26442548,
+      "uplink": 0,
+      "downlink": 26442548,
+      "cause_sent": 64
+    },
+    {
+      "received": 2120.481603148,
+      "source": "report",
+      "cp_seid": 4102,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 35837156,
+      "uplink": 0,
+      "downlink": 35837156,
+      "cause_sent": 1
+    },
+    {
+      "received": 2121.532798281,
+      "source": "deletion",
+      "cp_seid": 4102,
+      "urr_id": 1,
+      "seqn": 1,
+      "triggers": [
+        "VOLQU"
+      ],
+      "total": 35837156,
+      "uplink": 0,
+      "downlink": 35837156,
+      "cause_sent": null
+    },
+    {
+      "received": 2121.532798281,
+      "source": "deletion",
+      "cp_seid": 4102,
+      "urr_id": 1,
+      "seqn": 2,
+      "triggers": [
+        "TERMR"
+      ],
+      "total": 0,
+      "uplink": 0,
+      "downlink": 0,
+      "cause_sent": null
+    }
+  ],
+  "heartbeats_answered": 1
+}
