@@ -533,8 +533,8 @@ cause 1 for the original, then cause 73 for the retransmission ("URR 1 not
 found", from #1459's check), since it had processed it again. TS 29.244 asks
 a UPF to answer a duplicate request with its original response; `pfcpiface`
 does this for Session Deletion only (`messages_session.go`). The harness
-takes the first response, so the scenario passed. Not from #1458; worth an
-upstream issue.
+takes the first response, so the scenario passed. Not from #1458; reported as
+[omec-project/upf#1461].
 
 ## Upstream fixes
 
@@ -581,8 +581,8 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
-- Post the 2026-12-09 results on [omec-project/upf#1458].
-- Open an upstream issue for retransmitted Session Modifications.
+- Follow [omec-project/upf#1461], retransmitted Session Modifications being
+  processed twice.
 - Give `stall-recovery` more margin before its second pause.
 - Follow [omec-project/upf#1451], the 1 s poll's missed uplink reads.
 - Propose limits on [omec-project/upf#1448] from the healthy runs, once the
@@ -599,3 +599,4 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443
 [omec-project/upf#1451]: https://github.com/omec-project/upf/issues/1451
 [omec-project/upf#1458]: https://github.com/omec-project/upf/pull/1458
+[omec-project/upf#1461]: https://github.com/omec-project/upf/issues/1461
