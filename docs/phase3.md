@@ -524,6 +524,46 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
+### Plan: #1458 on hardware
+
+[omec-project/upf#1458] moves the choice of datapath and the signal handling
+into `cmd/pfcpiface/main.go`: `main` builds the agent with
+`NewPFCPIface(conf, NewBESS(*bessAddr))` and cancels `Run`'s context on SIGINT
+or SIGTERM. Its head, `8ad89a555063857ea8cc2482de8ac97c0f7bada2`, merges `main`
+at `7cb76e91d` (with #1455 and #1459), so one build also gives #1455's
+zero-quota change its first hardware run. CI covers #1458 with a fake
+datapath only. About 1.5 hours once the nodes are up.
+
+0. On both nodes, `git -C /local/repository pull` (this plan needs the
+   `--gtpu-path-monitoring` option of `upf.sh start`). On both, set
+   `sha=8ad89a555063857ea8cc2482de8ac97c0f7bada2`.
+1. **Build** on the upf node: `upf.sh build --ref "$sha"`. `bess-pfcp` runs
+   without `-bess`, so it uses the flag's default, `localhost:10514`, which
+   the flag kept when it moved to `main`.
+2. **PTF**, UPF started with no options: `ptf.sh --upf-ref "$sha" --label
+   pr-1458 unary`, then `upf.sh start` again and one `linerate`. Expect
+   unary 5/5 and linerate 6/6, with `qos_metrics` covering 10,000 flows.
+3. **Harness**, UPF started with `--usage-reporting --heartbeats` (default 5 s
+   poll): `harness.sh --upf-ref "$sha" --label pr-1458
+   scenarios/smoke/pfcp.yaml scenarios/quota/*.yaml
+   scenarios/marking/remark.yaml`, with `stall-bess.sh 21 44` on the upf node
+   for `stall-recovery`. Expect every scenario to pass. `zero-quota` and
+   `no-volqu` are #1455's cases; the modification scenarios also show that
+   #1459's refusal of unknown rule IDs leaves normal modifications alone.
+4. **Shutdown**, on the upf node with the UPF from 3 still up:
+   `time docker stop bess-pfcp`, then `docker logs bess-pfcp 2>&1 | tail` and
+   `docker inspect -f '{{.State.ExitCode}}' bess-pfcp`. Expect it to stop in
+   a second or two, not at Docker's 10 s kill, with a "stopping the agent"
+   line and exit code 0.
+5. **Path monitoring**: `upf.sh start --usage-reporting --heartbeats
+   --gtpu-path-monitoring`, then `scenarios/smoke/pfcp.yaml`. The
+   agent now reads the setting from the config into `bess.pathMonitoring`
+   instead of a package global. Expect `docker exec bess ./bessctl show module
+   gtpuPathMonitoring` to list the module, the scenario to pass, and no
+   path-monitoring errors in `docker logs bess-pfcp`.
+6. Record the run here and under `results/<date>/pr1458/`, then post a short
+   summary on #1458.
+
 - Answer gab-arrobo's "ready to merge?" on #1424 with the rebased run.
 - Follow [omec-project/upf#1451], the 1 s poll's missed uplink reads.
 - Propose limits on [omec-project/upf#1448] from the healthy runs, once the
@@ -539,3 +579,4 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1424]: https://github.com/omec-project/upf/pull/1424
 [omec-project/upf#1443]: https://github.com/omec-project/upf/issues/1443
 [omec-project/upf#1451]: https://github.com/omec-project/upf/issues/1451
+[omec-project/upf#1458]: https://github.com/omec-project/upf/pull/1458

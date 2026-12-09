@@ -6,7 +6,8 @@
 # Build the BESS UPF from a UPF branch and run it in DPDK mode on the upf
 # node's experiment ports, the way the UPF's scripts/docker_setup.sh does, with
 # the addresses the PTF tests expect. `start` takes upf-config.py's options:
-# --usage-reporting, --urr-poll-interval D, --heartbeats and --table-size NAME=N.
+# --usage-reporting, --urr-poll-interval D, --heartbeats, --gtpu-path-monitoring
+# and --table-size NAME=N.
 
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -85,7 +86,7 @@ start() {
 	local config_opts=()
 	while (($#)); do
 		case "$1" in
-		--usage-reporting | --heartbeats) config_opts+=("$1") ;;
+		--usage-reporting | --heartbeats | --gtpu-path-monitoring) config_opts+=("$1") ;;
 		--urr-poll-interval | --table-size) config_opts+=("$1" "$2") && shift ;;
 		*) die "unknown option $1" ;;
 		esac
@@ -184,5 +185,5 @@ stop)
 	log "UPF stopped"
 	;;
 status) status ;;
-*) die "usage: upf.sh build [--repo URL] [--ref REF] | start [--usage-reporting] [--urr-poll-interval D] [--heartbeats] | stop | status" ;;
+*) die "usage: upf.sh build [--repo URL] [--ref REF] | start [--usage-reporting] [--urr-poll-interval D] [--heartbeats] [--gtpu-path-monitoring] | stop | status" ;;
 esac

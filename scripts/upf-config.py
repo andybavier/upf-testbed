@@ -6,7 +6,8 @@ Applies what the PTF README asks for (DPDK mode, `measure_flow`, N3 named
 `access` and N6 named `core`) and drops the example PFCP peers: the PTF tests
 program BESS directly, and the harness associates from the trex node itself.
 `--usage-reporting` turns on URR usage reporting for the harness's quota
-scenarios. `--table-size NAME=N` overrides one of `table_sizes`, for runs with
+scenarios. `--gtpu-path-monitoring` turns on GTP-U path monitoring in both
+BESS and pfcpiface. `--table-size NAME=N` overrides one of `table_sizes`, for runs with
 more sessions than the example config's.
 """
 
@@ -54,6 +55,8 @@ def main() -> None:
     parser.add_argument("--urr-poll-interval", help="urr_poll_interval, e.g. 1s")
     parser.add_argument("--heartbeats", action="store_true",
                         help="have the UPF send PFCP heartbeats (enable_hbTimer)")
+    parser.add_argument("--gtpu-path-monitoring", action="store_true",
+                        help="set enable_gtpu_path_monitoring (BESS and pfcpiface)")
     parser.add_argument("--table-size", action="append", default=[], metavar="NAME=N",
                         help="set table_sizes.NAME, e.g. pdrLookup=100000 (repeatable)")
     args = parser.parse_args()
@@ -72,6 +75,8 @@ def main() -> None:
         config["urr_poll_interval"] = args.urr_poll_interval
     if args.heartbeats:
         config["enable_hbTimer"] = True
+    if args.gtpu_path_monitoring:
+        config["enable_gtpu_path_monitoring"] = True
     sizes = config.setdefault("table_sizes", {})
     for item in args.table_size:
         name, _, size = item.partition("=")
