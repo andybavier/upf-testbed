@@ -667,6 +667,7 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
+- Follow [omec-project/upf#1495], the plan update with these results, including a proposed change to `routectl`'s apply so gateway routes don't wait behind attached hosts' modules.
 - Test `routectl`'s neighbor probes, which [the 2026-12-21 run](#2026-12-21-route-control-in-go-on-hardware) couldn't.
 - Follow [omec-project/upf#1461], retransmitted Session Modifications being
   processed twice.
@@ -688,4 +689,5 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1458]: https://github.com/omec-project/upf/pull/1458
 [omec-project/upf#1461]: https://github.com/omec-project/upf/issues/1461
 [omec-project/upf#1493]: https://github.com/omec-project/upf/pull/1493
+[omec-project/upf#1495]: https://github.com/omec-project/upf/pull/1495
 [route-control-go]: https://github.com/omec-project/upf/blob/main/plans/route-control-go.md
