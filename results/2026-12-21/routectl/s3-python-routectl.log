@@ -1,0 +1,28 @@
+2026-12-21 21:14:52,655 INFO Connected to BESS daemon
+2026-12-21 21:14:52,655 INFO Registered netlink event handlers...
+2026-12-21 21:14:52,672 INFO Mac address found for 198.19.0.2, Mac: 3c:fd:fe:b3:14:59
+2026-12-21 21:14:52,675 INFO Route entry 0.0.0.0/0 added to coreRoutes
+2026-12-21 21:14:52,683 INFO Neighbor entry does not exist, creating modules.
+2026-12-21 21:14:52,686 INFO Add Update module coreDstMAC3CFDFEB31459 successfully
+2026-12-21 21:14:52,695 INFO Module coreRoutes:0->0/coreDstMAC3CFDFEB31459 linked
+2026-12-21 21:14:52,703 INFO Module coreDstMAC3CFDFEB31459:0->0/coreMerge linked
+2026-12-21 21:14:52,713 INFO Mac address found for 198.18.0.2, Mac: 3c:fd:fe:b3:14:58
+2026-12-21 21:14:52,716 INFO Route entry 11.1.1.128/25 added to accessRoutes
+2026-12-21 21:14:52,721 INFO Neighbor entry does not exist, creating modules.
+2026-12-21 21:14:52,723 INFO Add Update module accessDstMAC3CFDFEB31458 successfully
+2026-12-21 21:14:52,731 INFO Module accessRoutes:0->0/accessDstMAC3CFDFEB31458 linked
+2026-12-21 21:14:52,738 INFO Module accessDstMAC3CFDFEB31458:0->0/accessMerge linked
+2026-12-21 21:14:52,748 INFO Attached network 198.18.0.0/30 on access: programming one route per host
+2026-12-21 21:14:52,754 INFO Route entry 198.18.0.2/32 added to accessRoutes
+2026-12-21 21:14:52,760 INFO Neighbor already exists
+2026-12-21 21:14:52,764 INFO Attached network 198.19.0.0/30 on core: programming one route per host
+2026-12-21 21:14:52,770 INFO Route entry 198.19.0.2/32 added to coreRoutes
+2026-12-21 21:14:52,777 INFO Neighbor already exists
+2026-12-21 21:14:52,780 INFO Netlink event thread started
+2026-12-21 21:14:52,780 INFO Missing ARP entries: []
+2026-12-21 21:14:52,781 INFO Finished pinging missing ARP entries. Sleeping...
+2026-12-21 21:14:52,781 INFO Ping missing entries thread started
+2026-12-21 21:14:52,781 INFO Registered signals handlers.
+2026-12-21 21:14:52,781 INFO Sleep until a signal is received
+2026-12-21 21:15:02,781 INFO Missing ARP entries: []
+2026-12-21 21:15:02,781 INFO Finished pinging missing ARP entries. Sleeping...

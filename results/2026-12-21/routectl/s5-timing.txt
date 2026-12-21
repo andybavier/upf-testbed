@@ -1,0 +1,4 @@
+docker restart bess: 10.99 s
+up4 finished 26.98 s after the restart began
+routes back 1.17 s after up4 finished
+reconnected 21:16:32.131; reconcile failures (no accessRoutes) at 32.236 32.339 32.542 32.945 33.748 35.351 38.556; reconciled 43.740

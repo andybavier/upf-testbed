@@ -1,0 +1,10 @@
+default via 172.17.0.1 dev eth0 
+default via 198.19.0.2 dev core metric 100 
+11.1.1.128/25 via 198.18.0.2 dev access metric 100 
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2 
+198.18.0.0/30 dev access proto kernel scope link src 198.18.0.1 
+198.19.0.0/30 dev core proto kernel scope link src 198.19.0.1 
+
+198.18.0.2 dev access lladdr 3c:fd:fe:b3:14:58 PERMANENT
+198.19.0.2 dev core lladdr 3c:fd:fe:b3:14:59 PERMANENT
+172.17.0.1 dev eth0 lladdr 7e:6c:26:21:45:50 REACHABLE

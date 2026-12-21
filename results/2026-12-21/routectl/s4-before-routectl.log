@@ -1,0 +1,2 @@
+2026-12-21T21:15:09.235Z	INFO	logger/logger.go:57	set log level: info	{"component": "UPF", "category": "Init"}
+2026-12-21T21:15:09.235Z	INFO	routectl/main_linux.go:51	watching [access core] for bessd at localhost:10514	{"component": "UPF", "category": "Route"}

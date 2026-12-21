@@ -1,0 +1,5 @@
+gNB route present
+response: 
+gNB route deleted
+gNB route back after 27.940720516 s
+2026-12-21T21:19:39.153Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 3c:fd:fe:b3:14:58], removed []	{"component": "UPF", "category": "Route"}

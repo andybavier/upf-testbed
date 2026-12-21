@@ -536,77 +536,56 @@ does this for Session Deletion only (`messages_session.go`). The harness
 takes the first response, so the scenario passed. Not from #1458; reported as
 [omec-project/upf#1461].
 
-## Plan: route control in Go on hardware
+## 2026-12-21: route control in Go on hardware
 
 [omec-project/upf#1493] put the Go route controller, `routectl`, in the pfcp
 image. It replaces `route_control.py` (plan:
 [`plans/route-control-go.md`][route-control-go]), and its delivery plan's
 step 7 is validation. The parity traces need bgrewell's harness; the checks
-below don't, and they cover the plan's "recovers without manual action" item.
+here don't, and they cover the plan's "recovers without manual action" item.
+Tested at upf `main` `e4f1a8ed3` on a new experiment (trex `c220g5-111302`,
+upf `c220g5-111301`, Wisconsin). Raw results are under
+`results/2026-12-21/routectl/`: BESS snapshots per step (`s<N>-…`), the
+scripts' output, `s8-metrics.txt`, and the PTF runs under `ptf/`.
 
-`upf.sh start --route-control go` runs `/bin/routectl` from the
-`upf-pfcp` image in the `bess-routectl` container, in the `pause` namespace
-like the Python. It reads `access` and `core` from `upf.jsonc` and serves
-`/status` and `/metrics` on port 8081 (published, behind the same firewall
-rule as BESS's ports). `upf.sh status` prints `/status`. Without the option,
-or with `--route-control python`, nothing changes.
+`upf.sh start --route-control go` runs `/bin/routectl` from the `upf-pfcp`
+image in the `bess-routectl` container, in the `pause` namespace like the
+Python. It reads `access` and `core` from `upf.jsonc` and serves `/status`
+and `/metrics` on port 8081 (published, behind the same firewall rule as
+BESS's ports). `upf.sh status` prints `/status`.
 
-Build `main` at a commit that includes #1493, and pass `ptf.sh` the same full
-SHA. Record each step's commands and output under
-`results/<date>/routectl/`. Shorthands on the upf node:
+| Step | Result |
+|---|---|
+| 1. Python baseline | unary 5/5, linerate 6/6 |
+| 2. Go from a cold start | Same `IPLookup` dumps, next-hop modules (`accessDstMAC3CFDFEB31458`, `coreDstMAC3CFDFEB31459`) and gate connections as the Python. One reconcile, 44 ms after start: dump 1.5 ms, read 5.3 ms, apply 24 ms. Unary 5/5, linerate 6/6; `compare.py` against step 1 flags nothing (p50/p99/p99.9 30/50/60 µs in both) |
+| 3. Go adopts the Python's graph | Python started the UPF; replacing only the controller, `routectl`'s first read matched every route it wanted, and its apply took 11 µs: 0 reconciles changed anything |
+| 4. `routectl` restart | `docker restart bess-routectl` took 0.37 s; still 0 changing reconciles; unary 5/5 after |
+| 5. `bessd` restart | `routectl` reconnected, failed with `No module 'accessRoutes'` until `up4` rebuilt the pipeline, backing off 100 ms to 5 s, then set all four routes in one reconcile, 1.2 s after `up4` finished. Unary 5/5 after |
+| 6. Gateway MAC change | `coreDstMAC020000000001` within 0.62 s (an upper bound: each poll is a `docker exec`), both core routes on its gate 1; the old module destroyed 24.8 s later by a timed reconcile. Putting the real MAC back worked the same way. Unary 5/5 after |
+| 7. A route removed by hand | The gNB route (`11.1.1.128/25`) deleted in `accessRoutes` came back after 27.9 s, from the 30 s timer. Under the Python, the same deletion was still missing after 2.5 minutes |
+| 8. Timings | 21 reconciles: 14 ok, 7 errors (all in step 5), 4 that changed routes, no route failures. Dump under 8 ms in every one; apply under 32 ms; read under 8 ms in 18 of 21, the three slow ones up to 1 s |
 
-```
-bessctl() { docker exec bess ./bessctl "$@"; }
-routes() { for m in accessRoutes coreRoutes; do bessctl command module "$m" dump EmptyArg; done; }
-status() { curl -s localhost:8081/status | python3 -m json.tool; }
-```
+Every check passed. Two things follow for the plan's open question 4
+(pacing):
 
-1. **Python baseline.** `upf.sh start` (Python). Save `routes` and
-   `bessctl show pipeline`. Run PTF unary and linerate.
-2. **Go from a cold start.** `upf.sh start --route-control go`. Save
-   `routes`, `bessctl show pipeline` and `status`, and compare with step 1:
-   the same routes, gates and next-hop modules (`<if>DstMAC<MAC>`), or each
-   difference explained by the plan's rules (for example, the default route
-   on `access` going to the drop gate). Run PTF unary and linerate; restart
-   the UPF before each linerate run, as usual.
-3. **Go adopts the Python's graph.** `upf.sh start` (Python), then replace
-   only the controller:
-   `docker rm -f bess-routectl` and the `docker run` that `upf.sh` uses for
-   `go`. Expect the first reconcile to change nothing (`status`: no routes
-   set or removed), and `routes` to match step 1.
-4. **`routectl` restart.** `docker restart bess-routectl`. Expect the first
-   reconcile to change nothing, and no gap in traffic: run PTF unary during
-   the restart.
-5. **`bessd` restart.** `docker restart bess`, then
-   `docker exec bess ./bessctl run up4`, as `upf.sh start` does. Until `up4`
-   recreates the `Routes` modules, `routectl`'s reconciles fail and back off
-   (up to 5 s). Expect it to reconnect and program every route without help;
-   record the time from `up4` finishing to `routes` matching step 2, and
-   run PTF unary after.
-6. **Gateway MAC change.** On the upf node,
-   `ip netns exec pause ip neigh replace 198.19.0.2 lladdr 02:00:00:00:00:01 dev core`.
-   Expect within a second a new `coreDstMAC020000000001` module with the
-   default route on its gate. The old module, emptied by that batch, is
-   destroyed by a later reconcile, within 30 s. Put the real MAC back (`PORT1_PEER_MAC` in `ports.env`) and
-   run PTF unary.
-7. **A route removed by hand.** Remove the gNB route:
-   `bessctl command module accessRoutes delete IPLookupCommandDeleteArg '{"prefix": "11.1.1.128", "prefix_len": 25}'`.
-   (Not the default route: `IPLookup` keeps that apart, on its default
-   gate.) Nothing in the kernel changes, so only the 30 s safety timer
-   notices: expect the route back within 30 s. (The Python never restores
-   it; that is one of the bugs the plan lists.)
-8. **Timings.** After the steps, save `curl -s localhost:8081/metrics`:
-   reconcile counts by result, and `routectl_step_duration_seconds` for
-   dump, read, apply and probe. These check the pacing values the plan's
-   open question 4 asks about (100 ms debounce, 30 s timer, 3 s probe
-   interval, 100 ms to 5 s backoff).
+- **After a `bessd` restart, routes return up to 5 s after `up4`.** The
+  1.2 s here depended on when a retry fell; with the backoff at its 5 s cap,
+  the worst case is about 5 s. If that's too long, `up4` could signal the
+  controller when it finishes, as it signals the Python today; the plan
+  already describes that.
+- **A route lost from BESS alone waits for the 30 s timer.** Step 7 shows the
+  timer works; whether 30 s is short enough is the question.
 
-**What this doesn't cover: probes.** The testbed's neighbors are static
+The Docker bridge gives the `pause` namespace a second default route
+(`default via 172.17.0.1 dev eth0`, metric 0). It doesn't affect `routectl`,
+which chooses routes per watched interface.
+
+**Not covered: probes.** The testbed's neighbors are static
 (`ip neigh replace … lladdr`), so they are PERMANENT, and `routectl` doesn't
 probe those. A probe's ARP also couldn't reach TRex: the kernel slow path
 doesn't start ([Known issues](#known-issues)). Testing probes needs the `bess`
-container with `--cap-add NET_ADMIN` and a neighbor left to resolve, and TRex
-answering ARP; it's left for a later run.
+container with `--cap-add NET_ADMIN`, a neighbor left to resolve, and TRex
+answering ARP.
 
 ## Upstream fixes
 
@@ -653,7 +632,7 @@ PFCP only, then ran on hardware on 2026-12-07
 
 ## Next
 
-- Run the [route control in Go plan](#plan-route-control-in-go-on-hardware).
+- Test `routectl`'s neighbor probes, which [the 2026-12-21 run](#2026-12-21-route-control-in-go-on-hardware) couldn't.
 - Follow [omec-project/upf#1461], retransmitted Session Modifications being
   processed twice.
 - Give `stall-recovery` more margin before its second pause.

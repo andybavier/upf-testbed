@@ -1,0 +1,13 @@
+2026-12-21T21:15:09.235Z	INFO	logger/logger.go:57	set log level: info	{"component": "UPF", "category": "Init"}
+2026-12-21T21:15:09.235Z	INFO	routectl/main_linux.go:51	watching [access core] for bessd at localhost:10514	{"component": "UPF", "category": "Route"}
+2026-12-21T21:15:37.316Z	INFO	logger/logger.go:57	set log level: info	{"component": "UPF", "category": "Init"}
+2026-12-21T21:15:37.317Z	INFO	routectl/main_linux.go:51	watching [access core] for bessd at localhost:10514	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:32.131Z	INFO	routectl/main_linux.go:157	reconnected to bessd	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:32.236Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:32.339Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:32.542Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:32.945Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:33.748Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:35.351Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:38.556Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component": "UPF", "category": "Route"}
+2026-12-21T21:16:43.740Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 3c:fd:fe:b3:14:58 access 198.18.0.2/32 3c:fd:fe:b3:14:58 core 0.0.0.0/0 3c:fd:fe:b3:14:59 core 198.19.0.2/32 3c:fd:fe:b3:14:59], removed []	{"component": "UPF", "category": "Route"}

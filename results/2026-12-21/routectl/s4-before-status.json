@@ -1,0 +1,23 @@
+{
+  "time": "2026-12-21T21:15:09.360319884Z",
+  "desired": [
+    "access 0.0.0.0/0 drop",
+    "access 11.1.1.128/25 3c:fd:fe:b3:14:58",
+    "access 198.18.0.2/32 3c:fd:fe:b3:14:58",
+    "core 0.0.0.0/0 3c:fd:fe:b3:14:59",
+    "core 198.19.0.2/32 3c:fd:fe:b3:14:59"
+  ],
+  "applied": [
+    "access 0.0.0.0/0 drop",
+    "access 11.1.1.128/25 3c:fd:fe:b3:14:58",
+    "access 198.18.0.2/32 3c:fd:fe:b3:14:58",
+    "core 0.0.0.0/0 3c:fd:fe:b3:14:59",
+    "core 198.19.0.2/32 3c:fd:fe:b3:14:59"
+  ],
+  "durations": {
+    "apply": "11.327µs",
+    "dump": "1.212631ms",
+    "probe": "764ns",
+    "read": "4.006651ms"
+  }
+}

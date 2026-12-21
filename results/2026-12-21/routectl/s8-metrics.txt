@@ -1,0 +1,89 @@
+# HELP routectl_multipath_routes Routes the kernel spreads over several next hops, of which one is programmed.
+# TYPE routectl_multipath_routes gauge
+routectl_multipath_routes 0
+# HELP routectl_probe_errors_total Probes that could not be sent.
+# TYPE routectl_probe_errors_total counter
+routectl_probe_errors_total 0
+# HELP routectl_reconciles_changed_total Reconciles that found a difference between the kernel and the datapath.
+# TYPE routectl_reconciles_changed_total counter
+routectl_reconciles_changed_total 4
+# HELP routectl_reconciles_total Reconciles, by result: ok, retry (some routes or modules failed) or error (a read or the batch failed).
+# TYPE routectl_reconciles_total counter
+routectl_reconciles_total{result="error"} 7
+routectl_reconciles_total{result="ok"} 14
+# HELP routectl_route_failures_total Routes the datapath refused, or whose change has an unknown outcome.
+# TYPE routectl_route_failures_total counter
+routectl_route_failures_total 0
+# HELP routectl_step_duration_seconds How long each step of a reconcile took: dump, read, apply or probe.
+# TYPE routectl_step_duration_seconds histogram
+routectl_step_duration_seconds_bucket{step="apply",le="0.0005"} 8
+routectl_step_duration_seconds_bucket{step="apply",le="0.001"} 8
+routectl_step_duration_seconds_bucket{step="apply",le="0.002"} 9
+routectl_step_duration_seconds_bucket{step="apply",le="0.004"} 9
+routectl_step_duration_seconds_bucket{step="apply",le="0.008"} 11
+routectl_step_duration_seconds_bucket{step="apply",le="0.016"} 12
+routectl_step_duration_seconds_bucket{step="apply",le="0.032"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="0.064"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="0.128"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="0.256"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="0.512"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="1.024"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="2.048"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="4.096"} 14
+routectl_step_duration_seconds_bucket{step="apply",le="+Inf"} 14
+routectl_step_duration_seconds_sum{step="apply"} 0.06494387499999998
+routectl_step_duration_seconds_count{step="apply"} 14
+routectl_step_duration_seconds_bucket{step="dump",le="0.0005"} 0
+routectl_step_duration_seconds_bucket{step="dump",le="0.001"} 0
+routectl_step_duration_seconds_bucket{step="dump",le="0.002"} 19
+routectl_step_duration_seconds_bucket{step="dump",le="0.004"} 19
+routectl_step_duration_seconds_bucket{step="dump",le="0.008"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.016"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.032"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.064"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.128"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.256"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="0.512"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="1.024"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="2.048"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="4.096"} 21
+routectl_step_duration_seconds_bucket{step="dump",le="+Inf"} 21
+routectl_step_duration_seconds_sum{step="dump"} 0.034085715
+routectl_step_duration_seconds_count{step="dump"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.0005"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.001"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.002"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.004"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.008"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.016"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.032"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.064"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.128"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.256"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="0.512"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="1.024"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="2.048"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="4.096"} 21
+routectl_step_duration_seconds_bucket{step="probe",le="+Inf"} 21
+routectl_step_duration_seconds_sum{step="probe"} 1.4067e-05
+routectl_step_duration_seconds_count{step="probe"} 21
+routectl_step_duration_seconds_bucket{step="read",le="0.0005"} 0
+routectl_step_duration_seconds_bucket{step="read",le="0.001"} 0
+routectl_step_duration_seconds_bucket{step="read",le="0.002"} 6
+routectl_step_duration_seconds_bucket{step="read",le="0.004"} 8
+routectl_step_duration_seconds_bucket{step="read",le="0.008"} 18
+routectl_step_duration_seconds_bucket{step="read",le="0.016"} 18
+routectl_step_duration_seconds_bucket{step="read",le="0.032"} 18
+routectl_step_duration_seconds_bucket{step="read",le="0.064"} 19
+routectl_step_duration_seconds_bucket{step="read",le="0.128"} 19
+routectl_step_duration_seconds_bucket{step="read",le="0.256"} 20
+routectl_step_duration_seconds_bucket{step="read",le="0.512"} 20
+routectl_step_duration_seconds_bucket{step="read",le="1.024"} 21
+routectl_step_duration_seconds_bucket{step="read",le="2.048"} 21
+routectl_step_duration_seconds_bucket{step="read",le="4.096"} 21
+routectl_step_duration_seconds_bucket{step="read",le="+Inf"} 21
+routectl_step_duration_seconds_sum{step="read"} 0.9472526439999999
+routectl_step_duration_seconds_count{step="read"} 21
+# HELP routectl_unresolved_routes Routes on the drop gate until their next hop resolves.
+# TYPE routectl_unresolved_routes gauge
+routectl_unresolved_routes 0

@@ -1,0 +1,53 @@
+{
+  "time": "2026-12-21T21:16:44.650703785Z",
+  "desired": [
+    "access 0.0.0.0/0 drop",
+    "access 11.1.1.128/25 3c:fd:fe:b3:14:58",
+    "access 198.18.0.2/32 3c:fd:fe:b3:14:58",
+    "core 0.0.0.0/0 3c:fd:fe:b3:14:59",
+    "core 198.19.0.2/32 3c:fd:fe:b3:14:59"
+  ],
+  "applied": [
+    "access 0.0.0.0/0 drop",
+    "access 11.1.1.128/25 3c:fd:fe:b3:14:58",
+    "access 198.18.0.2/32 3c:fd:fe:b3:14:58",
+    "core 0.0.0.0/0 3c:fd:fe:b3:14:59",
+    "core 198.19.0.2/32 3c:fd:fe:b3:14:59"
+  ],
+  "durations": {
+    "apply": "11.747µs",
+    "dump": "1.312711ms",
+    "probe": "679ns",
+    "read": "685.143933ms"
+  },
+  "recent_errors": [
+    {
+      "time": "2026-12-21T21:16:32.236419236Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:32.339614187Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:32.542482156Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:32.945662422Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:33.748623895Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:35.35183377Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    },
+    {
+      "time": "2026-12-21T21:16:38.556859827Z",
+      "error": "reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)"
+    }
+  ]
+}

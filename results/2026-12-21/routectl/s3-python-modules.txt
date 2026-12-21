@@ -1,0 +1,44 @@
+  accessDstMAC3CFDFEB31458::Update()
+        0: batches 0           packets 0            accessRoutes:0 ->	
+        0: batches 0           packets 0            -> 0:accessMerge	Track::track0
+  accessMerge::Merge()
+        0: batches 0           packets 0            accessDstMAC3CFDFEB31458:0 ->	
+        0: batches 0           packets 0            -> 0:linkMerge	Track::track0
+  accessPortMerge::Merge()
+        0: batches 0           packets 0            -> 0:accessPortMerge	Track::track0
+  accessRoutes::IPLookup()
+        0: batches 0           packets 0            -> 0:accessDstMAC3CFDFEB31458	Track::track0
+      8191: batches 0           packets 0            -> 0:accessbad_route	Track::track0
+        0: batches 0           packets 0            accessMerge:0 ->	
+        0: batches 0           packets 0            accessPortMerge:0 ->	
+  accessbad_route::Sink()
+        0: batches 0           packets 0            accessRoutes:8191 ->	
+  coreDstMAC3CFDFEB31459::Update()
+        0: batches 0           packets 0            coreRoutes:0 ->	
+        0: batches 0           packets 0            -> 0:coreMerge	Track::track0
+  coreMerge::Merge()
+        0: batches 0           packets 0            coreDstMAC3CFDFEB31459:0 ->	
+        0: batches 0           packets 0            -> 0:linkMerge	Track::track0
+  corePortMerge::Merge()
+        0: batches 0           packets 0            -> 0:corePortMerge	Track::track0
+  coreRoutes::IPLookup()
+        0: batches 0           packets 0            -> 0:coreDstMAC3CFDFEB31459	Track::track0
+      8191: batches 0           packets 0            -> 0:corebad_route	Track::track0
+        0: batches 0           packets 0            coreMerge:0 ->	
+        0: batches 0           packets 0            corePortMerge:0 ->	
+  corebad_route::Sink()
+        0: batches 0           packets 0            coreRoutes:8191 ->	
+        0: batches 0           packets 0            -> 0:accessRoutes	Track::track0
+        0: batches 0           packets 0            -> 0:farMerge	Track::track0
+  farMerge::Merge()
+  liMerge::Merge()
+        0: batches 0           packets 0            liMerge:0 ->	
+        1: batches 0           packets 0            -> 0:liMerge	Track::track0
+        1: batches 0           packets 0            -> 0:liMerge	Track::track0
+  linkMerge::Merge()
+        0: batches 0           packets 0            -> 0:farMerge	Track::track0
+        0: batches 0           packets 0            -> 0:accessRoutes	Track::track0
+        0: batches 0           packets 0            linkMerge:0 ->	
+        0: batches 0           packets 0            -> 0:accessRoutes	Track::track0
+        0: batches 0           packets 0            -> 0:coreRoutes	Track::track0
+        0: batches 0           packets 0            farMerge:0 ->	
