@@ -1,0 +1,331 @@
+diff --git a/pkg/routectl/bess/apply.go b/pkg/routectl/bess/apply.go
+index 036f1ca8..89a04527 100644
+--- a/pkg/routectl/bess/apply.go
++++ b/pkg/routectl/bess/apply.go
+@@ -18,6 +18,14 @@ import (
+ 
+ var errNoRead = errors.New("Apply without a Read of the interface")
+ 
++// splitThreshold is how many new next-hop modules an interface's attached
++// hosts must need before Apply splits its batch into two rounds. Each new
++// module costs a few BESS calls, about 17 ms on the upf-testbed, so with
++// hundreds of hosts the routes behind them would wait seconds; below this
++// the wait is short and one IPLookup apply, one pause of the workers, is
++// better.
++const splitThreshold = 16
++
+ // Apply sets and removes routes in three steps per interface, working from
+ // what the last Read found:
+ //
+@@ -33,6 +41,12 @@ var errNoRead = errors.New("Apply without a Read of the interface")
+ //     left for the next reconcile, which destroys it once its Read confirms
+ //     that nothing uses it.
+ //
++// When an interface's attached hosts need splitThreshold or more new
++// next-hop modules, steps 1 and 2 run twice: first for every other route
++// and the removes, then for those hosts' routes. The routes that carry most
++// traffic, such as the default route and the gNB route, then wait only for
++// the modules they need, not for every host's (see hostsLast).
++//
+ // Apply makes no BESS call if there is nothing to do. It never pauses the
+ // workers itself: apply pauses them for the length of the call. Each Read
+ // serves one Apply.
+@@ -80,12 +94,87 @@ func keysOf(sets map[string][]routectl.Route, removes map[string][]routectl.Rout
+ 
+ func (a *Adapter) applyIface(ctx context.Context, iface string, st *ifaceState,
+ 	set []routectl.Route, remove []routectl.RouteKey, result *routectl.Result,
++) {
++	// needed holds every next-hop module a route to set needs, over both
++	// rounds, so step 3 destroys none of them.
++	needed := map[string]bool{}
++
++	first, hosts := hostsLast(iface, st, set)
++	a.setRoutes(ctx, iface, st, first, remove, needed, result)
++
++	if len(hosts) > 0 {
++		a.setRoutes(ctx, iface, st, hosts, nil, needed, result)
++	}
++
++	// Step 3: next-hop modules no route used at the Read and none needs.
++	for _, name := range slices.Sorted(maps.Keys(st.nextHops)) {
++		if st.inUse[name] || needed[name] {
++			continue
++		}
++
++		resp, err := call(ctx, a, a.client.DestroyModule, &pb.DestroyModuleRequest{Name: name})
++		if err == nil {
++			err = check("DestroyModule "+name, resp.Error)
++		}
++
++		if err != nil && errnoOf(err) != errnoNoEntry {
++			result.Errors = append(result.Errors, fmt.Errorf("DestroyModule %s: %w", name, err))
++		}
++	}
++}
++
++// hostsLast splits the routes to set on an interface into those to set
++// first and the attached hosts' routes to set after them. A host's route is
++// a /32 whose next-hop module no shorter route needs and whose path the Read
++// did not find whole, so setting it means building a module. The batch is
++// split only if the hosts need splitThreshold or more modules; otherwise
++// every route is set at once.
++func hostsLast(iface string, st *ifaceState, set []routectl.Route) (first, hosts []routectl.Route) {
++	// The modules a shorter route needs are built in the first round, so a
++	// host behind the same MAC, such as a gateway's own /32, goes with it.
++	shared := map[string]bool{}
++
++	for _, r := range set {
++		if r.MAC != nil && r.Prefix.Bits() < r.Prefix.Addr().BitLen() {
++			shared[dstMACModule(iface, r.MAC)] = true
++		}
++	}
++
++	modules := map[string]bool{}
++
++	for _, r := range set {
++		if r.MAC == nil || r.Prefix.Bits() < r.Prefix.Addr().BitLen() {
++			first = append(first, r)
++			continue
++		}
++
++		name := dstMACModule(iface, r.MAC)
++		if shared[name] || st.pathWhole(name) {
++			first = append(first, r)
++			continue
++		}
++
++		hosts = append(hosts, r)
++		modules[name] = true
++	}
++
++	if len(modules) < splitThreshold {
++		return set, nil
++	}
++
++	return first, hosts
++}
++
++// setRoutes runs steps 1 and 2 of Apply for one round: it builds the paths
++// set needs, then makes one IPLookup apply call with remove and the routes
++// whose path is whole. It adds the next-hop modules set needs to needed.
++func (a *Adapter) setRoutes(ctx context.Context, iface string, st *ifaceState,
++	set []routectl.Route, remove []routectl.RouteKey, needed map[string]bool, result *routectl.Result,
+ ) {
+ 	// Step 1: the paths the routes to set need. A next hop with a nil path
+ 	// error has a gate; any other failed to be built.
+ 	gates := map[string]uint64{}
+ 	pathErr := map[string]error{}
+-	needed := map[string]bool{}
+ 
+ 	var dropErr error
+ 
+@@ -98,7 +187,7 @@ func (a *Adapter) applyIface(ctx context.Context, iface string, st *ifaceState,
+ 		}
+ 
+ 		name := dstMACModule(iface, r.MAC)
+-		if needed[name] {
++		if _, ok := gates[name]; ok {
+ 			continue
+ 		}
+ 
+@@ -144,22 +233,6 @@ func (a *Adapter) applyIface(ctx context.Context, iface string, st *ifaceState,
+ 	if len(arg.Deletes) > 0 || len(arg.Adds) > 0 {
+ 		a.applyRoutes(ctx, iface, arg, remove, adds, result)
+ 	}
+-
+-	// Step 3: next-hop modules no route used at the Read and none needs.
+-	for _, name := range slices.Sorted(maps.Keys(st.nextHops)) {
+-		if st.inUse[name] || needed[name] {
+-			continue
+-		}
+-
+-		resp, err := call(ctx, a, a.client.DestroyModule, &pb.DestroyModuleRequest{Name: name})
+-		if err == nil {
+-			err = check("DestroyModule "+name, resp.Error)
+-		}
+-
+-		if err != nil && errnoOf(err) != errnoNoEntry {
+-			result.Errors = append(result.Errors, fmt.Errorf("DestroyModule %s: %w", name, err))
+-		}
+-	}
+ }
+ 
+ // buildNextHop makes the path from <iface>Routes through the next-hop module
+diff --git a/pkg/routectl/bess/hosts_test.go b/pkg/routectl/bess/hosts_test.go
+new file mode 100644
+index 00000000..9d05d090
+--- /dev/null
++++ b/pkg/routectl/bess/hosts_test.go
+@@ -0,0 +1,151 @@
++// SPDX-FileCopyrightText: 2026 The Linux Foundation
++// SPDX-License-Identifier: Apache-2.0
++
++package bess
++
++import (
++	"fmt"
++	"net"
++	"slices"
++	"testing"
++
++	"github.com/omec-project/upf-epc/pkg/fake_bess"
++	"github.com/omec-project/upf-epc/pkg/routectl"
++)
++
++// hostRoutes returns n attached hosts' /32 routes on core, 10.2.0.1 up,
++// each with its own MAC.
++func hostRoutes(n int) []routectl.Route {
++	routes := make([]routectl.Route, 0, n)
++
++	for i := 1; i <= n; i++ {
++		mac := net.HardwareAddr{0x02, 0, 0, 0, 0x01, byte(i)}
++		routes = append(routes, route(core, fmt.Sprintf("10.2.0.%d/32", i), mac))
++	}
++
++	return routes
++}
++
++// applyCalls returns the indexes, among calls, of the apply commands on m
++// and of the module creations whose name has the prefix.
++func applyCalls(calls []fake_bess.Call, m, prefix string) (applies, creates []int) {
++	for i, c := range calls {
++		switch {
++		case c.Method == fake_bess.MethodModuleCommand && c.Module == m && c.Cmd == cmdApply:
++			applies = append(applies, i)
++		case c.Method == fake_bess.MethodCreateModule && len(c.Module) >= len(prefix) && c.Module[:len(prefix)] == prefix:
++			creates = append(creates, i)
++		}
++	}
++
++	return applies, creates
++}
++
++// With many attached hosts to set up, the default route is set before any
++// host's next-hop module is built, so it doesn't wait for them.
++func TestManyHostsAreSetAfterTheOtherRoutes(t *testing.T) {
++	b := newTestBESS(t)
++	b.read(t)
++
++	set := append([]routectl.Route{
++		route(core, "0.0.0.0/0", macA),
++		route(core, "10.0.1.1/32", macA), // the gateway's own /32
++	}, hostRoutes(splitThreshold+4)...)
++
++	mark := len(b.fake.Calls())
++
++	result, err := b.a.Apply(t.Context(), set, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if len(result.Failed) > 0 || len(result.Errors) > 0 {
++		t.Fatalf("failed %v, errors %v", result.Failed, result.Errors)
++	}
++
++	applies, creates := applyCalls(b.fake.Calls()[mark:], routesModule(core), "coreDstMAC0200000001")
++	if len(applies) != 2 {
++		t.Fatalf("%d applies on %s, want 2", len(applies), routesModule(core))
++	}
++
++	if len(creates) != splitThreshold+4 {
++		t.Fatalf("%d host modules created, want %d", len(creates), splitThreshold+4)
++	}
++
++	if applies[0] > creates[0] {
++		t.Errorf("the first apply (call %d) came after the first host module (call %d)", applies[0], creates[0])
++	}
++
++	if applies[1] < creates[len(creates)-1] {
++		t.Errorf("the hosts' apply (call %d) came before the last host module (call %d)", applies[1], creates[len(creates)-1])
++	}
++
++	routes, broken := b.read(t)
++	if len(broken) > 0 {
++		t.Errorf("broken %v", broken)
++	}
++
++	// Every route is set, besides the pipeline's access default route.
++	checkRoutes(t, routes, append(slices.Clone(set), route(acc, "0.0.0.0/0", nil))...)
++}
++
++// A few hosts are set with everything else, in one apply: one pause of the
++// workers.
++func TestAFewHostsAreSetInOneApply(t *testing.T) {
++	b := newTestBESS(t)
++	b.read(t)
++
++	set := append([]routectl.Route{route(core, "0.0.0.0/0", macA)}, hostRoutes(3)...)
++	mark := len(b.fake.Calls())
++
++	if _, err := b.a.Apply(t.Context(), set, nil); err != nil {
++		t.Fatal(err)
++	}
++
++	if applies, _ := applyCalls(b.fake.Calls()[mark:], routesModule(core), ""); len(applies) != 1 {
++		t.Errorf("%d applies on %s, want 1", len(applies), routesModule(core))
++	}
++}
++
++func TestHostsLast(t *testing.T) {
++	gwMAC := macA
++	known := net.HardwareAddr{0x02, 0, 0, 0, 0x02, 0x01}
++
++	// The Read found known's module with its whole path.
++	st := &ifaceState{
++		nextHops:  map[string]net.HardwareAddr{dstMACModule(core, known): known},
++		toMerge:   map[string]bool{dstMACModule(core, known): true},
++		gateOf:    map[string]uint64{dstMACModule(core, known): 3},
++		usedGates: map[uint64]bool{3: true},
++	}
++
++	hosts := hostRoutes(splitThreshold)
++	others := []routectl.Route{
++		route(core, "0.0.0.0/0", gwMAC),
++		route(core, "10.0.1.1/32", gwMAC), // shares the gateway's module
++		route(core, "10.3.0.1/32", known), // its path is whole
++		route(core, "10.4.0.0/16", nil),   // to the drop gate
++		route(core, "10.0.1.9/32", nil),   // a failed host, to the drop gate
++	}
++
++	first, last := hostsLast(core, st, append(slices.Clone(others), hosts...))
++	if !slices.EqualFunc(first, others, sameRoute) {
++		t.Errorf("first %v, want %v", first, others)
++	}
++
++	if !slices.EqualFunc(last, hosts, sameRoute) {
++		t.Errorf("hosts %v, want %v", last, hosts)
++	}
++
++	// One host fewer than splitThreshold: no split.
++	all := append(slices.Clone(others), hosts[1:]...)
++
++	first, last = hostsLast(core, st, all)
++	if !slices.EqualFunc(first, all, sameRoute) || len(last) > 0 {
++		t.Errorf("below the threshold: first %v, hosts %v", first, last)
++	}
++}
++
++func sameRoute(a, b routectl.Route) bool {
++	return a.RouteKey == b.RouteKey && slices.Equal(a.MAC, b.MAC)
++}
+diff --git a/pkg/routectl/bess/read.go b/pkg/routectl/bess/read.go
+index 63d7f984..7cceaf9f 100644
+--- a/pkg/routectl/bess/read.go
++++ b/pkg/routectl/bess/read.go
+@@ -37,6 +37,16 @@ type ifaceState struct {
+ 	dropOK bool
+ }
+ 
++// pathWhole reports whether the Read found the next-hop module name with
++// its whole path, from a gate of <iface>Routes to <iface>Merge, so a route
++// can use it with no other BESS call.
++func (st *ifaceState) pathWhole(name string) bool {
++	_, exists := st.nextHops[name]
++	_, hasGate := st.gateOf[name]
++
++	return exists && st.toMerge[name] && hasGate
++}
++
+ // Read returns the routes BESS forwards with on ifaces, and the routes whose
+ // path is broken. A route has a MAC only if its gate leads to a next-hop
+ // module that leads to <iface>Merge, and is on the drop gate only if that

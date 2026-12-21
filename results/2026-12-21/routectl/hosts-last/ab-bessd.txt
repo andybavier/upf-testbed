@@ -1,0 +1,23 @@
+== before: main e4f1a8ed
+built
+[23:20:49] Route control: go; /status and /metrics on port 8081
+before: 512 hosts in place
+before: default route on its next hop 10.567438442 s after up4; all 514 core routes 10.567438442 s after up4
+default 1797895321.430 gate 0 (514 routes)
+all 1797895321.430 (514 routes)
+2026-12-21T23:21:14.296Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "cate
+2026-12-21T23:22:01.431Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "cate
+routectl_route_failures_total 0
+== after: with the two-round apply
+ M pkg/routectl/bess/apply.go
+ M pkg/routectl/bess/read.go
+?? pkg/routectl/bess/hosts_test.go
+built
+[23:22:25] Route control: go; /status and /metrics on port 8081
+after: 512 hosts in place
+after: default route on its next hop .443129325 s after up4; all 514 core routes 9.622129325 s after up4
+default 1797895405.986 gate 0 (2 routes)
+all 1797895415.165 (514 routes)
+2026-12-21T23:22:48.790Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "cate
+2026-12-21T23:23:35.166Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "cate
+routectl_route_failures_total 0

@@ -615,6 +615,29 @@ What this shows:
 - **A read can land while `up4` is half built** (`accessRoutes` there,
   `accessMerge` not yet). It fails, and a later retry succeeds.
 
+### Gateway routes before attached hosts' modules
+
+The 512-neighbor run showed every route in a batch waiting for the batch's
+new next-hop modules. A change to the adapter's apply, proposed in
+[omec-project/upf#1495], sets an interface's other routes first when its
+attached hosts need 16 or more new modules, then the hosts' `/32`s in a
+second round; it is now [omec-project/upf#1496]. Tested from a local
+patch (`hosts-last.patch`, under
+`results/2026-12-21/routectl/hosts-last/`) against `main` on the same setup:
+512 hosts on `core`, a `bessd` restart, `up4`, and a poller in the `bess`
+container reading `coreRoutes` every 10 ms (`poll_routes.py`).
+
+| After `up4` | `main` | Two-round apply |
+|---|---|---|
+| Core default route on its next hop | 10.57 s | 0.44 s |
+| All 514 core routes | 10.57 s | 9.62 s |
+
+With the change, the default route and the gateway's own `/32` arrived
+first, and the 512 hosts 9.2 s later; on `main` all of them arrived at once.
+No route failures in either. Both times after `up4` include the reconcile
+retry's backoff, which can add up to 5 s; the total for all routes doesn't
+change.
+
 ### Route changes under traffic
 
 An apply that changes routes pauses BESS's workers, and so do the module
@@ -735,4 +758,5 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1482]: https://github.com/omec-project/upf/pull/1482
 [omec-project/upf#1493]: https://github.com/omec-project/upf/pull/1493
 [omec-project/upf#1495]: https://github.com/omec-project/upf/pull/1495
+[omec-project/upf#1496]: https://github.com/omec-project/upf/pull/1496
 [route-control-go]: https://github.com/omec-project/upf/blob/main/plans/route-control-go.md
