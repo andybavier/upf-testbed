@@ -615,12 +615,29 @@ What this shows:
 - **A read can land while `up4` is half built** (`accessRoutes` there,
   `accessMerge` not yet). It fails, and a later retry succeeds.
 
-**Not covered: probes.** The testbed's neighbors are static
-(`ip neigh replace … lladdr`), so they are PERMANENT, and `routectl` doesn't
-probe those. A probe's ARP also couldn't reach TRex: the kernel slow path
-doesn't start ([Known issues](#known-issues)). Testing probes needs the `bess`
-container with `--cap-add NET_ADMIN`, a neighbor left to resolve, and TRex
-answering ARP.
+### Failing neighbors
+
+The testbed's neighbors are static (PERMANENT), and `routectl` doesn't probe
+those, so the steps above never exercised probes. A probe's ARP can't be
+answered here either: the kernel slow path doesn't start
+([Known issues](#known-issues)), so nothing reaches TRex. That makes a
+neighbor that fails easy to test. `fail.sh` and `fail-del.sh` (under
+`results/2026-12-21/routectl/failed-neighbor/`, with the output) change
+access's gateway `198.18.0.2` and watch the kernel and `accessRoutes`:
+
+| Change | What happened |
+|---|---|
+| Entry set to STALE | 0.9 s: `routectl`'s probe moved it to DELAY; 5.5 s: PROBE (unicast ARP, unanswered); 8.3 s: FAILED, and one reconcile moved `11.1.1.128/25` and `198.18.0.2/32` to gate 8191 (`accessbad_route`), both listed as unresolved in `/status`. Later probes keep the kernel retrying (INCOMPLETE) |
+| Entry deleted | One reconcile moved the gNB route to the drop gate and removed `198.18.0.2/32`: an address with no neighbor entry gets no route of its own. The probe started resolution; 3.2 s later the kernel gave up, and the failed entry got a `/32` to the drop gate |
+| Entry restored (PERMANENT) | Both routes back on the gateway's MAC within 0.6 s |
+
+No probe errors, and PTF unary passed 5/5 after. These are the rules
+section 1 of the plan settled for a neighbor that fails and an address never
+resolved ([omec-project/upf#1482]).
+
+**Still not covered:** a neighbor that answers a probe, so that its routes
+return through ARP rather than by hand. That needs the `bess` container with
+`--cap-add NET_ADMIN`, for the kernel slow path, and TRex answering ARP.
 
 ## Upstream fixes
 
@@ -668,7 +685,7 @@ PFCP only, then ran on hardware on 2026-12-07
 ## Next
 
 - Follow [omec-project/upf#1495], the plan update with these results, including a proposed change to `routectl`'s apply so gateway routes don't wait behind attached hosts' modules.
-- Test `routectl`'s neighbor probes, which [the 2026-12-21 run](#2026-12-21-route-control-in-go-on-hardware) couldn't.
+- Test a neighbor that answers `routectl`'s probes, which needs the kernel slow path ([Failing neighbors](#failing-neighbors)).
 - Follow [omec-project/upf#1461], retransmitted Session Modifications being
   processed twice.
 - Give `stall-recovery` more margin before its second pause.
@@ -688,6 +705,7 @@ PFCP only, then ran on hardware on 2026-12-07
 [omec-project/upf#1451]: https://github.com/omec-project/upf/issues/1451
 [omec-project/upf#1458]: https://github.com/omec-project/upf/pull/1458
 [omec-project/upf#1461]: https://github.com/omec-project/upf/issues/1461
+[omec-project/upf#1482]: https://github.com/omec-project/upf/pull/1482
 [omec-project/upf#1493]: https://github.com/omec-project/upf/pull/1493
 [omec-project/upf#1495]: https://github.com/omec-project/upf/pull/1495
 [route-control-go]: https://github.com/omec-project/upf/blob/main/plans/route-control-go.md

@@ -1,0 +1,10 @@
+deleted the entry at 0 s
+   0.0 s   | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 gate: 8191 } 
+   0.0 s  INCOMPLETE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 gate: 8191 } 
+   0.0 s  INCOMPLETE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 gate: 8191 } { prefix: "198.18.0.2" prefix_len: 32 gate: 8191 } 
+routectl_probe_errors_total 0
+routectl_unresolved_routes 2
+restored; gNB route back on its MAC after .603128138 s: { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+2026-12-21T22:31:16.152Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 drop], removed [access 198.18.0.2/32]	{"component": "UPF", "category": "Route"}
+2026-12-21T22:31:19.338Z	INFO	routectl/main_linux.go:170	reconciled: set [access 198.18.0.2/32 drop], removed []	{"component": "UPF", "category": "Route"}
+2026-12-21T22:32:10.453Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 3c:fd:fe:b3:14:58 access 198.18.0.2/32 3c:fd:fe:b3:14:58], removed []	{"component": "UPF", "category": "R

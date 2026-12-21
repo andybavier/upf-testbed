@@ -1,0 +1,16 @@
+gateway MAC 3c:fd:fe:b3:14:58, state PERMANENT
+before: { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+set STALE at 0 s
+   0.0 s  STALE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+   0.9 s  DELAY | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+   5.5 s  PROBE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+   8.3 s  PROBE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 gate: 8191 } { prefix: "198.18.0.2" prefix_len: 32 gate: 8191 } 
+status: unresolved ['access 11.1.1.128/25', 'access 198.18.0.2/32'] probe 
+routectl_probe_errors_total 0
+routectl_reconciles_changed_total 4
+routectl_unresolved_routes 2
+10 s later: INCOMPLETE | { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 gate: 8191 } { prefix: "198.18.0.2" prefix_len: 32 gate: 8191 } 
+restored PERMANENT; gNB route back on its MAC after .607370358 s: { prefix: "0.0.0.0" gate: 8191 } { prefix: "11.1.1.128" prefix_len: 25 } { prefix: "198.18.0.2" prefix_len: 32 } 
+status: unresolved [] probe 
+2026-12-21T22:30:43.086Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 drop access 198.18.0.2/32 drop], removed []	{"component": "UPF", "category": "Route"}
+2026-12-21T22:30:54.267Z	INFO	routectl/main_linux.go:170	reconciled: set [access 11.1.1.128/25 3c:fd:fe:b3:14:58 access 198.18.0.2/32 3c:fd:fe:b3:14:58], removed []	{"component": "UPF", "category": "Route"}
