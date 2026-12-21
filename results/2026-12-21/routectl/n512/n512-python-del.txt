@@ -1,0 +1,6 @@
+python: routes not gone: core routes 489, coreDstMAC modules 513
+python: routes down to 2 after 250.536641757 s: core routes 489, coreDstMAC modules 513
+python: 35 s later: core routes 485, coreDstMAC modules 513
+     59     raise self.Error(code, errmsg, query=name, query_arg=req_dict)
+     12     raise BessControllerError(f"Module {module_name} deletion failure.")
+      5 pybess.bess.BESS.Error: errno=2 (ENOENT: No such file or directory), No module 'coreRoutesDstMAC0200000001B7' found

@@ -580,6 +580,41 @@ The Docker bridge gives the `pause` namespace a second default route
 (`default via 172.17.0.1 dev eth0`, metric 0). It doesn't affect `routectl`,
 which chooses routes per watched interface.
 
+### 512 neighbors
+
+The plan's Performance section asks for each step's time with the full 512
+neighbors on an attached network. `n512.sh` (under
+`results/2026-12-21/routectl/n512/`, with the output) adds
+`10.100.0.1/22` on `core` and 512 PERMANENT neighbors, each with its own MAC,
+in one `ip -batch`: the worst case, one next-hop module per host.
+
+| Measure | Go | Python |
+|---|---|---|
+| Add: every route in BESS | 11.3 s; one apply of 9.07 s (512 routes, 512 new modules) | 23.5 s, one neighbor at a time (about 2,000 module and route calls) |
+| Steady reconcile, 517 routes | 32 ms: dump 6.5 ms, read 25 ms, apply 0.45 ms | — |
+| `routectl` restart | 0 changes; dump 7.1 ms, read 24 ms | — |
+| `bessd` restart | all 514 core routes back 11.4 s after `up4` | — |
+| Remove the `/22` | routes gone in 1.7 s; the 512 modules destroyed by the next timed reconcile | after 4.5 minutes, 485 routes and all 513 modules still there; its log shows `No module 'coreRoutesDstMAC…' found`, the wrong module name in its delete path |
+
+PTF unary passed 5/5 after the churn, and no reconcile reported a route
+failure.
+
+What this shows:
+
+- **Reading both sides stays cheap at the plan's limit.** A reconcile with
+  nothing to change takes about 32 ms with 517 routes.
+- **Creating next-hop modules is the cost: about 17 ms each.** That's BESS's
+  module calls, paid by either controller; the Go controller is about twice
+  as fast because it makes one batch.
+- **Every route waits for the batch's modules.** The adapter builds all the
+  next-hop modules first, then applies every route in one `IPLookup` call, so
+  after a `bessd` restart with 512 neighbors even the default and gNB routes
+  wait about 9 s behind the host modules. Applying routes whose next hops
+  already exist first, or the gateways' first, would bring those back in
+  milliseconds. Worth raising with the plan's open question 4.
+- **A read can land while `up4` is half built** (`accessRoutes` there,
+  `accessMerge` not yet). It fails, and a later retry succeeds.
+
 **Not covered: probes.** The testbed's neighbors are static
 (`ip neigh replace … lladdr`), so they are PERMANENT, and `routectl` doesn't
 probe those. A probe's ARP also couldn't reach TRex: the kernel slow path

@@ -1,0 +1,13 @@
+up4 finished 29.271263679 s after the restart began
+core routes 514, coreDstMAC modules 513 11.414133994 s after up4 finished (polling)
+2026-12-21T21:45:49.620095651Z {'apply': '178.197µs', 'dump': '3.861684ms', 'probe': '471ns', 'read': '14.580125ms'} set 0
+2026-12-21T21:45:24.118Z	INFO	routectl/main_linux.go:157	reconnected to bessd	{"component": "UPF", "category": "Route"}
+2026-12-21T21:45:24.230Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:24.340Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:24.551Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:24.962Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:25.773Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:27.384Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:30.595Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: accessRoutes dump: No module 'accessRoutes' found (errno 2)	{"component":
+2026-12-21T21:45:35.630Z	WARN	routectl/main_linux.go:168	reconcile failed: reading the datapath: GetModuleInfo accessMerge: No module 'accessMerge' found (errno 2)	{"comp
+2026-12-21T21:45:49.497Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed []	{"component": "UPF", "category": "Route"}

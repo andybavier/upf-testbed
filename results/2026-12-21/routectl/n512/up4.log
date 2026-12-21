@@ -1,0 +1,12 @@
+dl_rate value not set. Ignoring parameter.
+ul_rate value not set. Ignoring parameter.
+max_ip_defrag_flows value not set. Not installing IP4Defrag module.
+ip_frag_with_eth_mtu value not set. Not installing IP4Frag module.
+sim qfi not set. Using default QFI 9.
+Can't parse unix socket paths for notify! Setting it to default values (/tmp/notifycp)
+Can't parse unix socket paths for end marker! Setting it to default values (/tmp/pfcpport)
+No explicit pdrLookup mask limit, using default
+Setting up port access on worker ids [0]
+Mirror veth interface: access misconfigured: errno=1 (EPERM: Operation not permitted), rte_eth_dev_start() failed
+Setting up port core on worker ids [0]
+Mirror veth interface: core misconfigured: errno=1 (EPERM: Operation not permitted), rte_eth_dev_start() failed

@@ -1,0 +1,10 @@
+[21:46:27] Route control: python
+core routes 2, coreDstMAC modules 1
+python: core routes 514, coreDstMAC modules 513 after 23.488934992 s (polling)
+2055
+2026-12-21 21:46:29,174 INFO Connected to BESS daemon
+2026-12-21 21:46:29,174 INFO Registered netlink event handlers...
+2026-12-21 21:46:29,191 INFO Mac address found for 198.19.0.2, Mac: 3c:fd:fe:b3:14:59
+2026-12-21 21:47:04,532 INFO Module coreDstMAC020000000201:0->0/coreMerge linked
+2026-12-21 21:47:04,544 INFO Host 10.100.2.1 appeared on attached network via core: route added
+2026-12-21 21:47:04,544 INFO RTM_NEWNEIGH netlink event received.

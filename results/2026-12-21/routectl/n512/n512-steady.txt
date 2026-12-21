@@ -1,0 +1,6 @@
+steady time 2026-12-21T21:44:46.944211627Z {'apply': '449.093µs', 'dump': '6.522766ms', 'probe': '1.046µs', 'read': '25.124439ms'} desired 517 applied 517 set 0 removed 0
+restart took .333589108 s
+adopted time 2026-12-21T21:44:55.50283592Z {'apply': '444.236µs', 'dump': '7.076476ms', 'probe': '1.21µs', 'read': '23.740365ms'} desired 517 applied 517 set 0 removed 0
+core routes 514, coreDstMAC modules 513
+routectl_reconciles_changed_total 0
+routectl_reconciles_total{result="ok"} 1

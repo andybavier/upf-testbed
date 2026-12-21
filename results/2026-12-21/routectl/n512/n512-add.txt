@@ -1,0 +1,10 @@
+core routes 514, coreDstMAC modules 513 after 11.271320426 s (polling)
+2026-12-21T21:43:20.558Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed []	{"component": "UPF", "category": "Route"}
+2026-12-21T21:43:58.550Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed []	{"component": "UPF", "category": "Route"}
+reconciles since add: 2
+status time 2026-12-21T21:43:58.548905763Z durations {'apply': '9.072331497s', 'dump': '7.088969ms', 'probe': '614ns', 'read': '62.645768ms'}
+desired 517 applied 5 set 512 removed 0
+routectl_reconciles_changed_total 2
+routectl_reconciles_total{result="ok"} 3
+routectl_route_failures_total 0
+routectl_unresolved_routes 0

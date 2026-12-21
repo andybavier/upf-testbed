@@ -1,0 +1,10 @@
+[21:52:48] Route control: go; /status and /metrics on port 8081
+core routes 514, coreDstMAC modules 513 after 11.105200821 s (polling)
+go: routes down to 2 after 1.665943226 s: core routes 2, coreDstMAC modules 513
+go: 35 s later: core routes 2, coreDstMAC modules 1
+2026-12-21T21:52:48.826Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "category": "Route"}
+2026-12-21T21:53:13.125Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "category": "Route"}
+2026-12-21T21:53:21.912Z	INFO	routectl/main_linux.go:170	reconciled: set [...], removed [...]	{"component": "UPF", "category": "Route"}
+2026-12-21T21:53:52.65084563Z {'apply': '10.463µs', 'dump': '3.792882ms', 'probe': '867ns', 'read': '6.142861ms'} removed 0
+routectl_reconciles_total{result="ok"} 6
+routectl_route_failures_total 0
