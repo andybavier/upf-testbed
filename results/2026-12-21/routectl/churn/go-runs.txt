@@ -1,0 +1,37 @@
+=== none
+[22:35:19] Route control: go; /status and /metrics on port 8081
+none ptf exit=0
+Ran 1 test in 134.503s
+OK
+[22:38:09] Results are in /var/lib/upf-testbed/results/routectl-churn-none/20261221T223536Z-linerate-baseline
+routectl_reconciles_changed_total 1
+routectl_reconciles_total{result="ok"} 7
+routectl_route_failures_total 0
+routectl_step_duration_seconds_sum{step="apply"} 0.025586788000000003
+routectl_step_duration_seconds_count{step="apply"} 7
+=== route
+[22:38:33] Route control: go; /status and /metrics on port 8081
+route ptf exit=3
+Ran 1 test in 136.108s
+FAILED (failures=1)
+[22:41:24] Results are in /var/lib/upf-testbed/results/routectl-churn-route/20261221T223850Z-linerate-baseline
+route: 155 changes
+routectl_reconciles_changed_total 156
+routectl_reconciles_total{result="ok"} 157
+routectl_route_failures_total 0
+routectl_step_duration_seconds_sum{step="apply"} 0.8319078689999997
+routectl_step_duration_seconds_count{step="apply"} 157
+=== host
+[22:41:48] Route control: go; /status and /metrics on port 8081
+host ptf exit=3
+Ran 1 test in 135.930s
+FAILED (failures=1)
+[22:44:39] Results are in /var/lib/upf-testbed/results/routectl-churn-host/20261221T224206Z-linerate-baseline
+host: 155 changes
+routectl_reconciles_changed_total 156
+routectl_reconciles_total{result="ok"} 160
+routectl_route_failures_total 0
+routectl_step_duration_seconds_sum{step="apply"} 2.061377252999999
+routectl_step_duration_seconds_count{step="apply"} 160
+
+[exited with code 0]

@@ -615,6 +615,33 @@ What this shows:
 - **A read can land while `up4` is half built** (`accessRoutes` there,
   `accessMerge` not yet). It fails, and a later retry succeeds.
 
+### Route changes under traffic
+
+An apply that changes routes pauses BESS's workers, and so do the module
+connections a new next hop needs. To see what that costs, PTF's linerate
+`baseline` ran on a freshly started UPF while
+[`scripts/churn.sh`](../scripts/churn.sh) changed the kernel's tables once a
+second (about 155 changes per run): `route` adds and removes
+`10.200.0.0/24` via core's gateway, one `IPLookup` apply each time; `host`
+brings a host with a new MAC onto `10.100.0.0/24` and takes it away, so each
+arrival also creates and connects a `DstMAC` module. The same three runs
+went under each controller (`results/2026-12-21/routectl/churn/`):
+
+| `baseline` | Python | Go |
+|---|---|---|
+| No churn | passed; p99 50 µs, p99.9 60 µs | passed; p99 50 µs, p99.9 60 µs |
+| Route churn | failed; mean 82 µs, p99 2 ms, p99.9 8 ms, max 8.9 ms | failed; mean 48 µs, p99 50 µs, p99.9 4 ms, max 4.8 ms |
+| Host churn | failed; mean 136 µs, p99 5 ms, p99.9 9 ms, max 10.2 ms, 0.0097% loss | failed; mean 54 µs, p99 2 ms, p99.9 5 ms, max 5.2 ms, no loss |
+
+Every route change delays the packets queued behind the pause by a few
+milliseconds, under either controller, so a change every second fails
+`baseline`'s latency limit with both. The Go controller's tail is about half
+the Python's, and it lost nothing: it pauses once per reconcile for its
+`apply` (5.3 ms on average under route churn, 12.9 ms under host churn),
+where the Python pauses for each operation. A change a second is far more
+than a UPF host sees in service; the result says route changes are not free
+for the dataplane, not that `routectl` makes them worse.
+
 ### Failing neighbors
 
 The testbed's neighbors are static (PERMANENT), and `routectl` doesn't probe

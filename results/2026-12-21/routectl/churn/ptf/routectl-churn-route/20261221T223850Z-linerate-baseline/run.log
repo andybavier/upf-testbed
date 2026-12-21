@@ -1,0 +1,68 @@
+++ pwd
++ TEST_DIR=/var/lib/upf-testbed/src/upf/ptf
++ getopts t: flag
++ case "${flag}" in
++ testdir=tests/linerate
++ getopts t: flag
++ testName=baseline
++ runName=ptf-8624
++ source .env
+++ TESTER_DOCKER_IMG=bess-upf-ptf
+++ UPF_ADDR=128.105.144.235:10514
+++ TREX_ADDR=172.17.0.1
++ echo '*** Starting tests in container (ptf-8624)...'
+*** Starting tests in container (ptf-8624)...
+++ test -t 0
+++ echo -t
++ it=-t
++ docker run --name ptf-8624 -t --privileged -v /var/lib/upf-testbed/src/upf/ptf:/upf-tests/ -v /var/lib/upf-testbed/src/upf/ptf/log:/tmp bess-upf-ptf python3 -u /upf-tests/lib/ptf_runner.py --ptf-dir /upf-tests/tests/linerate --trex-address 172.17.0.1 --bess-address 128.105.144.235:10514 --trex-config /upf-tests/config/trex-cfg-for-ptf.yaml --xunit --xunit-dir /tmp/ptf-logs baseline
+2026-12-21 22:38:52,642 INFO Starting TRex daemon client...
+2026-12-21 22:38:52,642 INFO Pushing TRex config /upf-tests/config/trex-cfg-for-ptf.yaml to the server
+2026-12-21 22:39:04,718 INFO Running linerate test(s)...
+Device "ptfdummy" does not exist.
+net.ipv6.conf.ptfdummy.disable_ipv6 = 1
+2026-12-21 22:39:04,753 INFO Executing PTF command: ptf --test-dir /upf-tests/tests/linerate --pypath /upf-tests/lib -i 296@ptfdummy --test-params=bess_upf_addr='128.105.144.235:10514';trex_server_addr='172.17.0.1' --xunit --xunit-dir /tmp/ptf-logs baseline
+Using packet manipulation module: ptf.packet_scapy
+
+Running tests...
+----------------------------------------------------------------------
+  baseline.DownlinkPerformanceBaselineTest ... Installing PDRs and FARs...
+Setting up TRex client...
+Running traffic...
+Duration was 10.179887056350708
+Tearing down STLClient...
+Closing gRPC channel...
+FAIL (136.107s)
+
+======================================================================
+[31mFAIL[0m [136.107s]: baseline.DownlinkPerformanceBaselineTest
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File [35m"/upf-tests/lib/grpc_test.py"[0m, line [35m755[0m, in [35mhandle[0m
+    return f(*args, **kwargs)
+  File [35m"/upf-tests/tests/linerate/baseline.py"[0m, line [35m127[0m, in [35mrunTest[0m
+    [31mself.assertLessEqual[0m[1;31m([0m
+    [31m~~~~~~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mlat_stats.percentile_99_9,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+        [1;31m1000,[0m
+        [1;31m^^^^^[0m
+        [1;31mf"99.9th %ile latency was higher than 1000 us! Was {lat_stats.percentile_99_9} us",[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+[1;35mAssertionError[0m: [35mnp.float64(4000.0) not less than or equal to 1000 : 99.9th %ile latency was higher than 1000 us! Was 4000.0 us[0m
+
+----------------------------------------------------------------------
+Ran 1 test in 136.108s
+
+FAILED (failures=1)
+
+Generating XML reports...
+Generated XML report: /tmp/ptf-logs/TEST-baseline.DownlinkPerformanceBaselineTest.xml
+
+******************************************
+ATTENTION: SOME TESTS DID NOT PASS!!!
+
+******************************************
+2026-12-21 22:41:23,110 ERROR Failed to run linerate tests!

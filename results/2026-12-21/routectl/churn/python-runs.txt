@@ -1,0 +1,22 @@
+=== python none
+[22:45:32] Route control: python
+none ptf exit=0
+Ran 1 test in 138.019s
+OK
+[22:48:25] Results are in /var/lib/upf-testbed/results/routectl-churn-python-none/20261221T224548Z-linerate-baseline
+=== python route
+[22:48:48] Route control: python
+route ptf exit=3
+Ran 1 test in 137.083s
+FAILED (failures=1)
+[22:51:40] Results are in /var/lib/upf-testbed/results/routectl-churn-python-route/20261221T224906Z-linerate-baseline
+route: 156 changes
+=== python host
+[22:52:04] Route control: python
+host ptf exit=3
+Ran 1 test in 135.266s
+FAILED (failures=1)
+[22:54:54] Results are in /var/lib/upf-testbed/results/routectl-churn-python-host/20261221T225222Z-linerate-baseline
+host: 154 changes
+
+[exited with code 0]
