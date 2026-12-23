@@ -1,0 +1,5 @@
+arping ghcr.io/omec-project/pod-init:rel-1.3.2 sha256:a70577452d9799a6a7e7fa6935d4753ed21c1a3852967d0a57fbf4399d89cc04
+bessd ghcr.io/omec-project/upf-bess:rel-2.7.1 ghcr.io/omec-project/upf-bess@sha256:6c8f3e8dbeb4caaa3bbe27eccde8df1a9d81540e060ee726853f6c6a04e9beed
+pfcp-agent ghcr.io/omec-project/upf-pfcp:rel-2.7.1 ghcr.io/omec-project/upf-pfcp@sha256:7baf48894a42f5962b969b655b9f01f6ca2c1dd0093150ecadcb2d06a93b307b
+routectl ghcr.io/omec-project/upf-pfcp:rel-2.7.1 ghcr.io/omec-project/upf-pfcp@sha256:7baf48894a42f5962b969b655b9f01f6ca2c1dd0093150ecadcb2d06a93b307b
+web ghcr.io/omec-project/upf-bess:rel-2.7.1 ghcr.io/omec-project/upf-bess@sha256:6c8f3e8dbeb4caaa3bbe27eccde8df1a9d81540e060ee726853f6c6a04e9beed

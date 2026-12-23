@@ -1,0 +1,4 @@
+2026-12-23T01:34:02.321Z	INFO	logger/logger.go:57	set log level: info	{"component": "UPF", "category": "Init"}
+2026-12-23T01:34:02.322Z	INFO	routectl/main_linux.go:51	watching [access core] for bessd at localhost:10514	{"component": "UPF", "category": "Route"}
+2026-12-23T01:34:02.334Z	INFO	routectl/main_linux.go:170	reconciled: set [access 172.20.0.0/16 drop], removed []	{"component": "UPF", "category": "Route"}
+2026-12-23T01:34:02.451Z	INFO	routectl/main_linux.go:170	reconciled: set [access 172.20.0.0/16 f6:69:aa:5f:da:40 access 192.168.252.1/32 f6:69:aa:5f:da:40 core 0.0.0.0/0 fa:84:27:10:23:33 core 192.168.250.1/32 fa:84:27:10:23:33], removed []	{"component": "UPF", "category": "Route"}

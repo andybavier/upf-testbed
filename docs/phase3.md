@@ -710,6 +710,12 @@ only the route controller resolved neighbors. Scripts and output are under
 | `bessd` killed | Container restarted by Kubernetes, `routectl` not restarted; all routes back 12.2 s after the kill |
 | Prometheus, with `servicemonitor.enabled` | On `go`, both UPF targets up (agent on 8080, `routectl` on 8081) and `routectl`'s metrics stored; on `python`, only the agent's target, none failing; back on `go`, both again. Turning it on didn't restart the UPF |
 
+After upf 2.7.1 was released, the chart was reworked to always run
+`routectl`, with no Python option, and run on the same node with its own
+defaults and the published `rel-2.7.1` images (`release-2.7.1/`): routes set
+0.13 s after `routectl` started, the same as in the runs above; gNBsim
+passed; Prometheus scraped both targets.
+
 This covers what the CloudLab testbed couldn't: a neighbor that answers a
 probe ([Failing neighbors](#failing-neighbors)).
 

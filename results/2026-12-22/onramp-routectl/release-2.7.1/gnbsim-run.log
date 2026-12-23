@@ -1,0 +1,127 @@
+ansible-playbook -i /users/acb/aether-onramp/hosts.ini \
+	/users/acb/aether-onramp/deps/gnbsim/simulator.yml --tags start --extra-vars \
+	"ROOT_DIR=/users/acb/aether-onramp" --extra-vars "@/users/acb/aether-onramp/vars/main.yml"
+[WARNING]: Collection community.docker does not support Ansible version 2.16.3
+
+PLAY [provision simulator] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [node1]
+
+TASK [preflight : look for retired UPF networking keys] ************************
+ok: [node1]
+
+TASK [preflight : reject retired UPF networking keys] **************************
+skipping: [node1]
+
+TASK [preflight : warn about retired UPF networking keys] **********************
+skipping: [node1]
+
+TASK [preflight : resolve UPF networks and instances] **************************
+ok: [node1]
+
+TASK [preflight : derive ran_subnet from the access interface where it is left empty] ***
+skipping: [node1]
+
+TASK [preflight : collect derived ran_subnets] *********************************
+skipping: [node1]
+
+TASK [preflight : resolve UPF networks and instances with derived ran_subnets] ***
+ok: [node1]
+
+TASK [preflight : fail where ran_subnet could not be derived] ******************
+skipping: [node1]
+
+TASK [preflight : publish upf_networks and upf_instances] **********************
+ok: [node1]
+
+TASK [preflight : check each UPF network's interface exists on this host] ******
+skipping: [node1] => (item=access (data0)) 
+skipping: [node1] => (item=core (data0)) 
+skipping: [node1]
+
+TASK [preflight : check the kind of any existing interface named like a UPF network] ***
+skipping: [node1] => (item=access) 
+skipping: [node1] => (item=core) 
+skipping: [node1]
+
+TASK [preflight : refuse a UPF network named after an unrelated interface] *****
+skipping: [node1] => (item=access) 
+skipping: [node1] => (item=core) 
+skipping: [node1]
+
+TASK [preflight : list the interfaces beneath this host's default route] *******
+skipping: [node1]
+
+TASK [preflight : refuse to move the default-route interface into the UPF pod] ***
+skipping: [node1]
+
+TASK [preflight : show the resolved UPF networking] ****************************
+ok: [node1] => {
+    "msg": "network access: 192.168.252.0/24 on data0 via macvlan, gateway 192.168.252.1 (this host), ran_subnet 172.20.0.0/16 via 192.168.252.1; network core: 192.168.250.0/24 on data0 via macvlan, gateway 192.168.250.1 (this host); upf default: af_packet, access 192.168.252.3/24 on access, core 192.168.250.3/24 on core, UE pool 192.168.100.0/24; "
+}
+
+TASK [simulator : set_fact] ****************************************************
+ok: [node1]
+
+TASK [simulator : get info on gnbsim containers] *******************************
+ok: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : initialize missing gnbsim container list] ********************
+ok: [node1]
+
+TASK [simulator : collect unavailable gnbsim containers] ***********************
+ok: [node1] => (item=gnbsim-1)
+
+TASK [simulator : ensure gnbsim containers are ready] **************************
+skipping: [node1]
+
+TASK [simulator : Remove config file on host] **********************************
+changed: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : copy config files to gnbsim host] ****************************
+changed: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : copy config files into gnbsim containers] ********************
+changed: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : stat Docker log paths for gnbsim containers] *****************
+ok: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : truncate Docker logs for gnbsim containers] ******************
+changed: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : start gnbsim] ************************************************
+changed: [node1] => (item=[0, 'deps/gnbsim/config/gnbsim-default.yaml'])
+
+TASK [simulator : pause] *******************************************************
+Pausing for 1 seconds
+ok: [node1]
+
+TASK [simulator : loop until gnbsim completes] *********************************
+FAILED - RETRYING: [node1]: loop until gnbsim completes (100 retries left).
+FAILED - RETRYING: [node1]: loop until gnbsim completes (99 retries left).
+FAILED - RETRYING: [node1]: loop until gnbsim completes (98 retries left).
+FAILED - RETRYING: [node1]: loop until gnbsim completes (97 retries left).
+FAILED - RETRYING: [node1]: loop until gnbsim completes (96 retries left).
+FAILED - RETRYING: [node1]: loop until gnbsim completes (95 retries left).
+ok: [node1]
+
+TASK [simulator : show output of summary.log from gnbsim container] ************
+ok: [node1]
+
+TASK [simulator : Check if simulation failed] **********************************
+ok: [node1]
+
+TASK [simulator : debug] *******************************************************
+ok: [node1] => {
+    "msg": [
+        "Profile Name: profile2, Profile Type: pdusessest",
+        "Ue's Passed: 5, Ue's Failed: 0",
+        "Profile Status: PASS"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+node1                      : ok=21   changed=5    unreachable=0    failed=0    skipped=11   rescued=0    ignored=0   
+
