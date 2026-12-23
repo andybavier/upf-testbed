@@ -1,0 +1,23 @@
+== accessRoutes
+response: routes {
+  prefix: "0.0.0.0"
+  gate: 8191
+}
+routes {
+  prefix: "172.20.0.0"
+  prefix_len: 16
+}
+routes {
+  prefix: "192.168.252.1"
+  prefix_len: 32
+}
+
+== coreRoutes
+response: routes {
+  prefix: "0.0.0.0"
+}
+routes {
+  prefix: "192.168.250.1"
+  prefix_len: 32
+}
+

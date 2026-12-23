@@ -689,6 +689,34 @@ resolved ([omec-project/upf#1482]).
 return through ARP rather than by hand. That needs the `bess` container with
 `--cap-add NET_ADMIN`, for the kernel slow path, and TRex answering ARP.
 
+## 2026-12-22: route control in Go on OnRamp
+
+The chart option from omec-project/sdcore-helm-charts#252 (`0705474`), run in
+Kubernetes for the first time: Aether OnRamp (`1a5d68a`) on one CloudLab
+m510 (`ms1041`, Utah, Ubuntu 24.04), `af_packet` mode. `upf-pfcp` was built
+on the node from upf `main` `a3d1ea4f` and imported into Kubernetes;
+`upf-bess` is the released `rel-2.7.0`. The macvlans sit on a dummy
+interface, so no test traffic left the node, and `gratuitousArp` was off, so
+only the route controller resolved neighbors. Scripts and output are under
+`results/2026-12-22/onramp-routectl/`.
+
+| Check | Result |
+|---|---|
+| `implementation: go` from a cold start | The gNB route was on the drop gate until its gateway answered `routectl`'s probe; all routes on their MACs 124 ms after the first reconcile |
+| Gateway neighbor entries deleted | Each resolved again by a probe, routes back about 0.21 s after the deletion |
+| gNBsim, 5 UEs with 5 pings each | Passed on `go`, `python`, and `go` again; 25 packets through each next-hop module per run, none dropped on `go` |
+| `helm upgrade` to `python` and back to `go` | Only `upf-0` was replaced, ready in 19 s; the `routectl-http` Service port went and came back; `accessRoutes` and `coreRoutes` identical under both controllers |
+| Start to routes | `routectl` 0.13 s; `route_control.py` 5.3 s after it connected to `bessd` |
+| `bessd` killed | Container restarted by Kubernetes, `routectl` not restarted; all routes back 12.2 s after the kill |
+
+This covers what the CloudLab testbed couldn't: a neighbor that answers a
+probe ([Failing neighbors](#failing-neighbors)).
+
+After the `bessd` kill, `routectl` reconnected in 5.5 s. Its next retry fell
+while the pipeline was half built, and the backoff, already grown while
+`bessd` was down, then waited 5 s. Starting the backoff over on a reconnect
+would shorten that.
+
 ## Upstream fixes
 
 In dependency order, with their state on 2026-12-07:
@@ -735,7 +763,6 @@ PFCP only, then ran on hardware on 2026-12-07
 ## Next
 
 - Follow [omec-project/upf#1495], the plan update with these results, including a proposed change to `routectl`'s apply so gateway routes don't wait behind attached hosts' modules.
-- Test a neighbor that answers `routectl`'s probes, which needs the kernel slow path ([Failing neighbors](#failing-neighbors)).
 - Follow [omec-project/upf#1461], retransmitted Session Modifications being
   processed twice.
 - Give `stall-recovery` more margin before its second pause.

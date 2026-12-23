@@ -1,0 +1,3 @@
+2026-12-23T00:05:08.692Z	INFO	gnbsim/gnbsim.go:200	Profile Name: profile2, Profile Type: pdusessest	{"component": "GNBSIM", "category": "Summary"}
+2026-12-23T00:05:08.692Z	INFO	gnbsim/gnbsim.go:201	Ue's Passed: 5, Ue's Failed: 0	{"component": "GNBSIM", "category": "Summary"}
+2026-12-23T00:05:08.693Z	INFO	gnbsim/gnbsim.go:210	Profile Status: PASS	{"component": "GNBSIM", "category": "Summary"}

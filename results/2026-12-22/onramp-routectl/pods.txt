@@ -1,0 +1,19 @@
+NAME                                          READY   STATUS    RESTARTS      AGE
+af-7cfcc7c6f5-9s9x4                           1/1     Running   0             10m
+amf-7f78bf77ff-zv7hj                          1/1     Running   0             10m
+ausf-8498757844-xn4mr                         1/1     Running   0             10m
+kafka-dual-0                                  1/1     Running   0             10m
+kafka-entity-operator-7cc5585d6c-jvkfr        2/2     Running   0             9m35s
+metricfunc-6b6656959b-mgqtw                   1/1     Running   0             10m
+mongodb-0                                     2/2     Running   0             10m
+mongodb-kubernetes-operator-54944f5b8-q5ksx   1/1     Running   0             12m
+nrf-779d7bfb98-hgjn2                          1/1     Running   0             10m
+nssf-d487f7c9d-sbksf                          1/1     Running   0             10m
+pcf-568c455bcb-bzj68                          1/1     Running   0             10m
+simapp-6c8c7b7877-n66mg                       1/1     Running   0             10m
+smf-ccf9c4785-b8cr6                           1/1     Running   0             10m
+strimzi-cluster-operator-6dfd4bd799-tmdx4     1/1     Running   0             11m
+udm-56f45c898f-7bckp                          1/1     Running   0             10m
+udr-677c7b4689-fbxz9                          1/1     Running   0             10m
+upf-0                                         4/4     Running   1 (18s ago)   104s
+webui-fc49bb5b9-qmq5v                         1/1     Running   0             10m

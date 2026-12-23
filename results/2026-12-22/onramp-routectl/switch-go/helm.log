@@ -1,0 +1,9 @@
+Release "sd-core" has been upgraded. Happy Helming!
+NAME: sd-core
+LAST DEPLOYED: Tue Dec 22 17:05:36 2026
+NAMESPACE: aether-5gc
+STATUS: deployed
+REVISION: 3
+TEST SUITE: None
+NOTES:
+Notes - Instructions to use SD-Core application helm charts
