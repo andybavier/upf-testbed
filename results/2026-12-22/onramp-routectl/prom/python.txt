@@ -1,0 +1,8 @@
+[python] targets:
+http://10.42.0.47:8080/metrics job=upf-http endpoint=prometheus-exporter up 
+[python] routectl_reconciles_total:
+upf-0 routectl result=error 7
+upf-0 routectl result=ok 172
+[python, later] routectl_reconciles_total:
+upf-0 routectl result=error 7
+upf-0 routectl result=ok 172

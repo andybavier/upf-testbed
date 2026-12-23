@@ -708,6 +708,7 @@ only the route controller resolved neighbors. Scripts and output are under
 | `helm upgrade` to `python` and back to `go` | Only `upf-0` was replaced, ready in 19 s; the `routectl-http` Service port went and came back; `accessRoutes` and `coreRoutes` identical under both controllers |
 | Start to routes | `routectl` 0.13 s; `route_control.py` 5.3 s after it connected to `bessd` |
 | `bessd` killed | Container restarted by Kubernetes, `routectl` not restarted; all routes back 12.2 s after the kill |
+| Prometheus, with `servicemonitor.enabled` | On `go`, both UPF targets up (agent on 8080, `routectl` on 8081) and `routectl`'s metrics stored; on `python`, only the agent's target, none failing; back on `go`, both again. Turning it on didn't restart the UPF |
 
 This covers what the CloudLab testbed couldn't: a neighbor that answers a
 probe ([Failing neighbors](#failing-neighbors)).

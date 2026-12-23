@@ -1,0 +1,6 @@
+[go] targets:
+http://10.42.0.36:8080/metrics job=upf-http endpoint=prometheus-exporter up 
+http://10.42.0.36:8081/metrics job=upf-http endpoint=routectl-http up 
+[go] routectl_reconciles_total:
+upf-0 routectl result=error 7
+upf-0 routectl result=ok 172
